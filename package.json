@@ -1,0 +1,45 @@
+{
+  "name": "pos-refacciones",
+  "productName": "POS Refacciones",
+  "version": "1.0.0",
+  "description": "Punto de venta para refacciones y accesorios automotrices",
+  "main": "electron/main.js",
+  "author": "POS Enk",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis portable --x64",
+    "dist:dir": "electron-builder --win dir --x64"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "mx.enk.pos.refacciones",
+    "productName": "POS Refacciones",
+    "copyright": "POS Enk",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["index.html", "css/**", "js/**", "electron/**", "build/icon.png", "package.json"],
+    "win": {
+      "icon": "build/icon.ico",
+      "artifactName": "${productName}-${version}-${arch}-${target}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "POS Refacciones",
+      "installerLanguages": ["es_ES"],
+      "language": "3082",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "${productName}-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "${productName}-Portable-${version}.${ext}"
+    }
+  }
+}

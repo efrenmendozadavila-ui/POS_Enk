@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>POS Refacciones</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo">⚙</span> <span id="nombreNegocio">POS Refacciones</span></div>
+    <nav class="tabs" id="tabs">
+      <button data-view="venta" class="active">Venta</button>
+      <button data-view="productos">Inventario</button>
+      <button data-view="ventas">Ventas</button>
+      <button data-view="clientes">Clientes</button>
+      <button data-view="corte">Corte de caja</button>
+      <button data-view="config">Configuración</button>
+    </nav>
+    <div class="clock" id="reloj"></div>
+  </header>
+
+  <main>
+    <!-- ============ VENTA ============ -->
+    <section id="view-venta" class="view active">
+      <div class="venta-grid">
+        <div class="panel">
+          <div class="search-row">
+            <input id="buscar" type="search" autocomplete="off"
+              placeholder="Buscar por nombre, SKU, código de barras, marca o vehículo (ej. Tsuru 2010)… Enter agrega">
+            <select id="filtroCategoria"><option value="">Todas las categorías</option></select>
+          </div>
+          <div class="table-wrap">
+            <table class="tbl" id="tblResultados">
+              <thead><tr><th>SKU</th><th>Producto</th><th>Compatibilidad</th><th class="num">Precio</th><th class="num">Exist.</th><th></th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel cart">
+          <div class="cart-head">
+            <h2>Ticket actual</h2>
+            <select id="ventaCliente"><option value="">Público en general</option></select>
+          </div>
+          <div class="table-wrap cart-items">
+            <table class="tbl" id="tblCarrito">
+              <thead><tr><th>Producto</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Importe</th><th></th></tr></thead>
+              <tbody></tbody>
+            </table>
+            <p class="empty" id="carritoVacio">Agrega productos para comenzar la venta.</p>
+          </div>
+          <div class="totals">
+            <div class="row-desc">
+              <span>Descuento global
+                <input id="descuentoGlobal" type="number" min="0" max="100" step="0.5" value="0"> %
+              </span>
+            </div>
+            <div id="totalsRows"></div>
+          </div>
+          <div class="cart-actions">
+            <button class="btn ghost" id="btnCancelarVenta">Vaciar</button>
+            <button class="btn primary big" id="btnCobrar">Cobrar (F2)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ INVENTARIO ============ -->
+    <section id="view-productos" class="view">
+      <div class="panel">
+        <div class="toolbar">
+          <input id="buscarInv" type="search" placeholder="Filtrar inventario…">
+          <select id="filtroInvCategoria"><option value="">Todas las categorías</option></select>
+          <label class="chk"><input type="checkbox" id="soloBajo"> Solo stock bajo</label>
+          <span class="spacer"></span>
+          <button class="btn" id="btnExportCsv">Exportar CSV</button>
+          <label class="btn">Importar CSV<input type="file" id="fileCsv" accept=".csv" hidden></label>
+          <button class="btn primary" id="btnNuevoProducto">+ Nuevo producto</button>
+        </div>
+        <div class="stats" id="statsInv"></div>
+        <div class="table-wrap">
+          <table class="tbl" id="tblInventario">
+            <thead><tr><th>SKU</th><th>Producto</th><th>Categoría</th><th>Marca</th><th>Ubicación</th><th class="num">Costo</th><th class="num">Precio</th><th class="num">Margen</th><th class="num">Exist.</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VENTAS ============ -->
+    <section id="view-ventas" class="view">
+      <div class="panel">
+        <div class="toolbar">
+          <label>Desde <input type="date" id="ventasDesde"></label>
+          <label>Hasta <input type="date" id="ventasHasta"></label>
+          <input id="buscarVenta" type="search" placeholder="Folio o cliente…">
+          <span class="spacer"></span>
+          <button class="btn" id="btnExportVentas">Exportar CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl" id="tblVentas">
+            <thead><tr><th>Folio</th><th>Fecha</th><th>Cliente</th><th class="num">Artículos</th><th>Pago</th><th class="num">Total</th><th>Estado</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CLIENTES ============ -->
+    <section id="view-clientes" class="view">
+      <div class="panel">
+        <div class="toolbar">
+          <input id="buscarCliente" type="search" placeholder="Buscar cliente…">
+          <span class="spacer"></span>
+          <button class="btn primary" id="btnNuevoCliente">+ Nuevo cliente</button>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl" id="tblClientes">
+            <thead><tr><th>Nombre</th><th>Teléfono</th><th>RFC</th><th>Vehículo</th><th class="num">Compras</th><th class="num">Total comprado</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CORTE ============ -->
+    <section id="view-corte" class="view">
+      <div class="panel">
+        <div class="toolbar">
+          <label>Fecha <input type="date" id="corteFecha"></label>
+          <label>Fondo inicial $ <input type="number" id="corteFondo" min="0" step="0.01" value="0"></label>
+          <span class="spacer"></span>
+          <button class="btn primary" id="btnImprimirCorte">Imprimir corte</button>
+        </div>
+        <div id="corteContenido"></div>
+      </div>
+    </section>
+
+    <!-- ============ CONFIG ============ -->
+    <section id="view-config" class="view">
+      <div class="panel narrow">
+        <h2>Datos del negocio</h2>
+        <form id="formConfig" class="form">
+          <label>Nombre del negocio <input name="negocio" required></label>
+          <label>Dirección <input name="direccion"></label>
+          <label>Teléfono <input name="telefono"></label>
+          <label>RFC <input name="rfc"></label>
+          <label>Tasa de IVA (%) <input name="iva" type="number" min="0" max="100" step="0.01"></label>
+          <label class="chk"><input name="preciosConIva" type="checkbox"> Los precios de venta ya incluyen IVA</label>
+          <label>Mensaje al pie del ticket <input name="mensaje"></label>
+          <div class="form-actions"><button class="btn primary">Guardar</button></div>
+        </form>
+        <h2>Respaldo de datos</h2>
+        <p class="muted">Archivo de datos: <code id="rutaDatos"></code><br>Descarga respaldos periódicamente y guárdalos en otra unidad o en la nube.</p>
+        <div class="form-actions left">
+          <button class="btn" id="btnRespaldo">Descargar respaldo (JSON)</button>
+          <label class="btn">Restaurar respaldo<input type="file" id="fileRespaldo" accept=".json" hidden></label>
+          <button class="btn danger" id="btnBorrarTodo">Borrar todos los datos</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal genérico -->
+  <div class="modal-bg" id="modal" hidden>
+    <div class="modal">
+      <div class="modal-head"><h3 id="modalTitulo"></h3><button class="x" id="modalCerrar">×</button></div>
+      <div id="modalCuerpo"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <div id="printArea"></div>
+
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
