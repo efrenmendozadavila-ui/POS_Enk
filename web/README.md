@@ -2,6 +2,17 @@
 
 Punto de venta para refaccionaría de motocicletas con varias sucursales. Es una sola página (`index.html`) sin build: HTML, CSS y JavaScript sin dependencias.
 
+## Documentación
+
+| Documento | Contenido |
+|---|---|
+| [docs/arquitectura.md](docs/arquitectura.md) | Arquitectura actual con diagramas, flujos de venta y traspaso, ventajas y costos, arquitectura objetivo y ruta de migración |
+| [docs/modulos.md](docs/modulos.md) | Módulos y reglas de negocio (descuentos, IVA, crédito, traspasos, arqueo, cierres) |
+| [docs/modelo-datos.md](docs/modelo-datos.md) | Colecciones y campos |
+| [docs/decisiones.md](docs/decisiones.md) | Registro de decisiones de arquitectura (ADR) |
+| [docs/operacion.md](docs/operacion.md) | Puesta en marcha, rutina diaria, cierres y buenas prácticas |
+| [CHANGELOG.md](CHANGELOG.md) | Historial de versiones |
+
 ## Módulos
 
 | Módulo | Qué hace |

@@ -1,0 +1,30 @@
+# Historial de cambios
+
+## 0.2.0 · 2026-12-17
+### Agregado
+- **Configuración**:
+  - negocio y ticket;
+  - IVA y precios con o sin IVA;
+  - descuentos de taller y mayoreo;
+  - formas de pago;
+  - vender sin existencia y obligar a capturar quién atiende;
+  - fondo de caja y horas para cancelar;
+  - sucursales y proveedores;
+  - indicaciones para la IA;
+  - borrar datos de ejemplo.
+- **Inventario**: entradas de proveedor que actualizan el costo, ajustes con motivo, movimientos, kárdex y valuación por sucursal y categoría.
+- **Clientes**: tipos con descuento, límite de crédito, saldo, abonos e historial; asignación de cliente al ticket.
+- **Ventas**: pago a crédito con validación de límite; cancelación con motivo y plazo.
+- **Cierres**: día, semana, quincena y mes, por sucursal o todas. Utilidad bruta, desgloses, productos más vendidos, arqueo de caja, guardado y análisis con IA.
+- **Asistente IA** con herramientas de solo lectura sobre productos, faltantes, ventas, traspasos, clientes y valuación.
+
+### Corregido
+- La búsqueda ignora acentos ("bujia" encuentra "Bujía").
+
+## 0.1.0 · 2026-12-17
+### Agregado
+- Venta con ticket, IVA desglosado y corte del día.
+- Búsqueda de SKU con existencia en todas las sucursales.
+- Traspasos entre sucursales: solicitar, enviar, recibir con diferencias, rechazar y cancelar.
+- Inventario por sucursal con mínimos y sugerencias de traspaso.
+- Catálogo con importación CSV.
