@@ -1,0 +1,376 @@
+{
+  "sucursales": {
+    "MAT": {
+      "nombre": "Matriz"
+    },
+    "NTE": {
+      "nombre": "Sucursal Norte"
+    },
+    "SUR": {
+      "nombre": "Sucursal Sur"
+    }
+  },
+  "productos": {
+    "BAL-IT-FT150": {
+      "sku": "BAL-IT-FT150",
+      "nombre": "Balata delantera disco",
+      "marca": "Italika",
+      "cat": "Frenos",
+      "compat": "FT150, FT125",
+      "precio": 145,
+      "costo": 78,
+      "ejemplo": true
+    },
+    "CAD-428H-120": {
+      "sku": "CAD-428H-120",
+      "nombre": "Cadena 428H 120 eslabones",
+      "marca": "Kurazai",
+      "cat": "Transmisión",
+      "compat": "FT150, DM150, Pulsar 150",
+      "precio": 289,
+      "costo": 160,
+      "ejemplo": true
+    },
+    "KIT-ARR-FT150": {
+      "sku": "KIT-ARR-FT150",
+      "nombre": "Kit arrastre 428 43/15",
+      "marca": "Italika",
+      "cat": "Transmisión",
+      "compat": "FT150",
+      "precio": 495,
+      "costo": 290,
+      "ejemplo": true
+    },
+    "LLA-300-18": {
+      "sku": "LLA-300-18",
+      "nombre": "Llanta 3.00-18 uso mixto",
+      "marca": "Veloci",
+      "cat": "Llantas",
+      "compat": "FT150, FT125, Hero Hunk",
+      "precio": 620,
+      "costo": 390,
+      "ejemplo": true
+    },
+    "CAM-300-18": {
+      "sku": "CAM-300-18",
+      "nombre": "Cámara 3.00-18",
+      "marca": "Veloci",
+      "cat": "Llantas",
+      "compat": "Rin 18",
+      "precio": 115,
+      "costo": 55,
+      "ejemplo": true
+    },
+    "BUJ-D8TC": {
+      "sku": "BUJ-D8TC",
+      "nombre": "Bujía D8TC",
+      "marca": "Hero",
+      "cat": "Encendido",
+      "compat": "FT150, Rider 150, Splendor",
+      "precio": 55,
+      "costo": 24,
+      "ejemplo": true
+    },
+    "FIL-AIRE-DM200": {
+      "sku": "FIL-AIRE-DM200",
+      "nombre": "Filtro de aire DM200",
+      "marca": "Italika",
+      "cat": "Motor",
+      "compat": "DM200",
+      "precio": 185,
+      "costo": 95,
+      "ejemplo": true
+    },
+    "ACE-4T-20W50": {
+      "sku": "ACE-4T-20W50",
+      "nombre": "Aceite 4T 20W50 1 L",
+      "marca": "Veloci",
+      "cat": "Lubricantes",
+      "compat": "Universal 4T",
+      "precio": 135,
+      "costo": 72,
+      "ejemplo": true
+    },
+    "RET-HORQ-31": {
+      "sku": "RET-HORQ-31",
+      "nombre": "Retén de horquilla 31x43x10.3",
+      "marca": "Kurazai",
+      "cat": "Suspensión",
+      "compat": "FT150, Vento Rocketman",
+      "precio": 95,
+      "costo": 40,
+      "ejemplo": true
+    },
+    "CLU-DISC-PUL150": {
+      "sku": "CLU-DISC-PUL150",
+      "nombre": "Discos de clutch Pulsar 150",
+      "marca": "Bajaj",
+      "cat": "Motor",
+      "compat": "Pulsar 150, Pulsar NS160",
+      "precio": 410,
+      "costo": 240,
+      "ejemplo": true
+    },
+    "BAT-12N5-3B": {
+      "sku": "BAT-12N5-3B",
+      "nombre": "Batería 12N5-3B",
+      "marca": "Vento",
+      "cat": "Eléctrico",
+      "compat": "Vento Rocketman, Workman 150",
+      "precio": 520,
+      "costo": 330,
+      "ejemplo": true
+    },
+    "FOC-H4-12V": {
+      "sku": "FOC-H4-12V",
+      "nombre": "Foco H4 12V 35/35W",
+      "marca": "Veloci",
+      "cat": "Eléctrico",
+      "compat": "Universal",
+      "precio": 75,
+      "costo": 32,
+      "ejemplo": true
+    }
+  },
+  "inventario": {
+    "MAT__BAL-IT-FT150": {
+      "suc": "MAT",
+      "sku": "BAL-IT-FT150",
+      "qty": 5,
+      "min": 2
+    },
+    "MAT__CAD-428H-120": {
+      "suc": "MAT",
+      "sku": "CAD-428H-120",
+      "qty": 8,
+      "min": 4
+    },
+    "MAT__KIT-ARR-FT150": {
+      "suc": "MAT",
+      "sku": "KIT-ARR-FT150",
+      "qty": 0,
+      "min": 2
+    },
+    "MAT__LLA-300-18": {
+      "suc": "MAT",
+      "sku": "LLA-300-18",
+      "qty": 10,
+      "min": 2
+    },
+    "MAT__CAM-300-18": {
+      "suc": "MAT",
+      "sku": "CAM-300-18",
+      "qty": 5,
+      "min": 4
+    },
+    "MAT__BUJ-D8TC": {
+      "suc": "MAT",
+      "sku": "BUJ-D8TC",
+      "qty": 0,
+      "min": 4
+    },
+    "MAT__FIL-AIRE-DM200": {
+      "suc": "MAT",
+      "sku": "FIL-AIRE-DM200",
+      "qty": 2,
+      "min": 2
+    },
+    "MAT__ACE-4T-20W50": {
+      "suc": "MAT",
+      "sku": "ACE-4T-20W50",
+      "qty": 0,
+      "min": 3
+    },
+    "MAT__RET-HORQ-31": {
+      "suc": "MAT",
+      "sku": "RET-HORQ-31",
+      "qty": 8,
+      "min": 2
+    },
+    "MAT__CLU-DISC-PUL150": {
+      "suc": "MAT",
+      "sku": "CLU-DISC-PUL150",
+      "qty": 2,
+      "min": 2
+    },
+    "MAT__BAT-12N5-3B": {
+      "suc": "MAT",
+      "sku": "BAT-12N5-3B",
+      "qty": 10,
+      "min": 3
+    },
+    "MAT__FOC-H4-12V": {
+      "suc": "MAT",
+      "sku": "FOC-H4-12V",
+      "qty": 0,
+      "min": 4
+    },
+    "NTE__BAL-IT-FT150": {
+      "suc": "NTE",
+      "sku": "BAL-IT-FT150",
+      "qty": 0,
+      "min": 2
+    },
+    "NTE__CAD-428H-120": {
+      "suc": "NTE",
+      "sku": "CAD-428H-120",
+      "qty": 0,
+      "min": 4
+    },
+    "NTE__KIT-ARR-FT150": {
+      "suc": "NTE",
+      "sku": "KIT-ARR-FT150",
+      "qty": 6,
+      "min": 2
+    },
+    "NTE__LLA-300-18": {
+      "suc": "NTE",
+      "sku": "LLA-300-18",
+      "qty": 2,
+      "min": 2
+    },
+    "NTE__CAM-300-18": {
+      "suc": "NTE",
+      "sku": "CAM-300-18",
+      "qty": 12,
+      "min": 2
+    },
+    "NTE__BUJ-D8TC": {
+      "suc": "NTE",
+      "sku": "BUJ-D8TC",
+      "qty": 3,
+      "min": 3
+    },
+    "NTE__FIL-AIRE-DM200": {
+      "suc": "NTE",
+      "sku": "FIL-AIRE-DM200",
+      "qty": 1,
+      "min": 4
+    },
+    "NTE__ACE-4T-20W50": {
+      "suc": "NTE",
+      "sku": "ACE-4T-20W50",
+      "qty": 0,
+      "min": 4
+    },
+    "NTE__RET-HORQ-31": {
+      "suc": "NTE",
+      "sku": "RET-HORQ-31",
+      "qty": 3,
+      "min": 4
+    },
+    "NTE__CLU-DISC-PUL150": {
+      "suc": "NTE",
+      "sku": "CLU-DISC-PUL150",
+      "qty": 1,
+      "min": 2
+    },
+    "NTE__BAT-12N5-3B": {
+      "suc": "NTE",
+      "sku": "BAT-12N5-3B",
+      "qty": 2,
+      "min": 3
+    },
+    "NTE__FOC-H4-12V": {
+      "suc": "NTE",
+      "sku": "FOC-H4-12V",
+      "qty": 0,
+      "min": 4
+    },
+    "SUR__BAL-IT-FT150": {
+      "suc": "SUR",
+      "sku": "BAL-IT-FT150",
+      "qty": 0,
+      "min": 4
+    },
+    "SUR__CAD-428H-120": {
+      "suc": "SUR",
+      "sku": "CAD-428H-120",
+      "qty": 0,
+      "min": 4
+    },
+    "SUR__KIT-ARR-FT150": {
+      "suc": "SUR",
+      "sku": "KIT-ARR-FT150",
+      "qty": 2,
+      "min": 3
+    },
+    "SUR__LLA-300-18": {
+      "suc": "SUR",
+      "sku": "LLA-300-18",
+      "qty": 12,
+      "min": 3
+    },
+    "SUR__CAM-300-18": {
+      "suc": "SUR",
+      "sku": "CAM-300-18",
+      "qty": 4,
+      "min": 3
+    },
+    "SUR__BUJ-D8TC": {
+      "suc": "SUR",
+      "sku": "BUJ-D8TC",
+      "qty": 8,
+      "min": 3
+    },
+    "SUR__FIL-AIRE-DM200": {
+      "suc": "SUR",
+      "sku": "FIL-AIRE-DM200",
+      "qty": 3,
+      "min": 2
+    },
+    "SUR__ACE-4T-20W50": {
+      "suc": "SUR",
+      "sku": "ACE-4T-20W50",
+      "qty": 1,
+      "min": 4
+    },
+    "SUR__RET-HORQ-31": {
+      "suc": "SUR",
+      "sku": "RET-HORQ-31",
+      "qty": 2,
+      "min": 2
+    },
+    "SUR__CLU-DISC-PUL150": {
+      "suc": "SUR",
+      "sku": "CLU-DISC-PUL150",
+      "qty": 3,
+      "min": 4
+    },
+    "SUR__BAT-12N5-3B": {
+      "suc": "SUR",
+      "sku": "BAT-12N5-3B",
+      "qty": 8,
+      "min": 3
+    },
+    "SUR__FOC-H4-12V": {
+      "suc": "SUR",
+      "sku": "FOC-H4-12V",
+      "qty": 8,
+      "min": 3
+    }
+  },
+  "clientes": {
+    "CTALLER1": {
+      "nombre": "Taller Moto Express",
+      "tipo": "taller",
+      "limite": 5000,
+      "saldo": 0,
+      "ejemplo": true
+    },
+    "CMAYOREO1": {
+      "nombre": "Refacciones El Güero",
+      "tipo": "mayoreo",
+      "limite": 15000,
+      "saldo": 0,
+      "ejemplo": true
+    },
+    "CPUBLICO1": {
+      "nombre": "Juan Pérez",
+      "tipo": "publico",
+      "limite": 0,
+      "saldo": 0,
+      "ejemplo": true
+    }
+  }
+}
