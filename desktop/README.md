@@ -53,4 +53,5 @@ npm rebuild better-sqlite3 && npm test   # pruebas de sincronización con Node
 npm run dist:win     # instalador (en Windows o en CI)
 ```
 - La prueba de punta a punta (`test/e2e.js`) levanta una Matriz y dos sucursales reales en Electron y valida el flujo completo. En Linux se corre con `xvfb-run -a node test/e2e.js`.
+- **Demo sin instalar**: ver [demo/README.md](demo/README.md).
 - Documentación: [docs/sincronizacion.md](docs/sincronizacion.md) y [docs/arquitectura.md](docs/arquitectura.md).
