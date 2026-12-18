@@ -2,6 +2,8 @@
 
 ## Resumen
 
+![Arquitectura técnica actual](img/actual.png)
+
 Hoy el POS es una **aplicación de una sola página (SPA) con cliente grueso y sin servidor propio**. Toda la lógica de negocio corre en el navegador de cada sucursal. La plataforma de claude.ai aporta tres servicios: sesión y permisos, una base de documentos en tiempo real compartida por todas las sucursales y Claude para el asistente.
 
 ```mermaid
@@ -127,6 +129,10 @@ stateDiagram-v2
 **Uso recomendado hoy:** piloto o tienda chica, de 1 a 3 sucursales, con pocas cajas por sucursal.
 
 ## Arquitectura objetivo para producción
+
+![Arquitectura técnica objetivo](img/produccion.png)
+
+Versiones vectoriales: [img/produccion.svg](img/produccion.svg) y [img/actual.svg](img/actual.svg). Los diagramas se generan con `img/fuente/generar_diagramas.py` usando Tabler Icons (MIT).
 
 ```mermaid
 flowchart LR
