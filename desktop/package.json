@@ -1,0 +1,66 @@
+{
+  "name": "enkil-pos",
+  "productName": "Enkil POS",
+  "version": "1.0.0",
+  "description": "Punto de venta multi-sucursal para la red Flacos / Dimor",
+  "main": "main.js",
+  "author": "Enkil Solutions",
+  "license": "UNLICENSED",
+  "private": true,
+  "repository": "github:efrenmendozadavila-ui/POS_Enk",
+  "scripts": {
+    "start": "electron .",
+    "postinstall": "electron-builder install-app-deps",
+    "test": "node test/sync.test.js",
+    "dist:win": "electron-builder --win nsis --x64"
+  },
+  "dependencies": {
+    "better-sqlite3": "11.7.0"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "^25.1.8",
+    "playwright-core": "^1.49.1"
+  },
+  "build": {
+    "appId": "mx.enkil.pos",
+    "productName": "Enkil POS",
+    "copyright": "Enkil Solutions",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "store.js",
+      "renderer/**",
+      "build/icon.png",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "node_modules/better-sqlite3/**"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Enkil POS",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "EnkilPOS-Setup-${version}.${ext}"
+    }
+  }
+}

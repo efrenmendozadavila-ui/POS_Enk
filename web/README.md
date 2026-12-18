@@ -2,6 +2,8 @@
 
 Punto de venta para refaccionaría de motocicletas con varias sucursales. Es una sola página (`index.html`) sin build: HTML, CSS y JavaScript sin dependencias.
 
+> **Versión de producción (fase 1):** app de escritorio para Windows en [`desktop/`](../desktop/README.md), con base local por sucursal y sincronización por paquetes con la Matriz.
+
 ## Documentación
 
 | Documento | Contenido |

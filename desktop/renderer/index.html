@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enkil POS</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="vendor/tabler/tabler-icons.min.css">
+<link rel="stylesheet" href="css/app.css">
+<script src="js/stack.js"></script>
+</head>
+<body>
+
+<div class="app">
+<aside>
+  <div class="brand">
+    <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="#E5E7EB" stroke-width="3"/><path d="M20 3a17 17 0 0 1 0 34z" fill="#0E9AA7"/><path d="M20 13l1.8 5.2L27 20l-5.2 1.8L20 27l-1.8-5.2L13 20l5.2-1.8z" fill="#fff"/></svg>
+    <div><b id="bName">Enkil POS</b><small>Punto de venta</small></div>
+  </div>
+  <nav id="nav" aria-label="Módulos"></nav>
+  <div class="me"><span class="av" id="meAv"></span><div><b id="meN"></b><small id="meP"></small></div><button id="lockBtn" aria-label="Bloquear caja" title="Bloquear caja"><i class="ti ti-lock"></i></button></div>
+</aside>
+<div>
+<div class="topbar">
+  <h1 id="pTitle">Vender</h1>
+  <label><i class="ti ti-building-store" aria-hidden="true"></i><span class="h2">Sucursal activa</span><select id="suc" aria-label="Sucursal activa"></select></label>
+  <span class="pill" id="estado">Conectando…</span>
+  <button class="lk" id="lockTop" aria-label="Bloquear caja"><i class="ti ti-lock"></i></button>
+  <input type="hidden" id="cajero">
+</div>
+<main>
+<section id="v-vender">
+  <p class="sample" id="sampleNote" hidden>Los productos, sucursales, clientes y existencias actuales son datos de ejemplo: edítalos o bórralos en Configuración.</p>
+  <div class="pos">
+    <div>
+      <div class="srch"><i class="ti ti-scan" aria-hidden="true"></i><input id="q" type="search" placeholder="Buscar o escanear: SKU, pieza, marca o modelo" autocomplete="off" aria-label="Buscar producto"><kbd>F2</kbd></div>
+      <div class="cats" id="cats" role="toolbar" aria-label="Categorías"></div>
+      <div id="empty" class="card" hidden style="margin-top:12px"></div>
+      <div class="grid" id="res"></div>
+    </div>
+    <div class="card cart" aria-label="Venta actual">
+      <div class="hd">
+        <div class="row"><h2>Venta actual</h2><button class="ghost" id="turnoBtn"></button><button class="ghost" id="hoyBtn"><i class="ti ti-receipt" aria-hidden="true"></i> Hoy</button></div>
+        <div class="cli"><span id="tkCli"></span><button class="ghost" id="cambiarCli">Cliente</button></div>
+      </div>
+      <div id="tk"></div>
+      <div class="ft">
+        <div class="tot" id="tot"></div>
+        <p class="hint" id="tkMsg" style="margin:0 0 8px;color:var(--warn)"></p>
+        <div class="row" style="margin-bottom:8px"><button class="ghost" id="cotizar" style="flex:1"><i class="ti ti-file-description" aria-hidden="true"></i> Cotizar</button><button class="ghost" id="apartar" style="flex:1"><i class="ti ti-calendar-dollar" aria-hidden="true"></i> Apartar</button></div>
+        <div class="row" style="flex-wrap:nowrap"><button class="ghost" id="limpiar" aria-label="Vaciar venta" title="Vaciar venta" style="min-height:62px;min-width:56px"><i class="ti ti-trash"></i></button><button class="pri payb" id="cobrar"><span>Cobrar</span><small>F4</small></button></div>
+      </div>
+    </div>
+  </div>
+<button class="pri" id="mbar" hidden><span id="mbarL"></span><span id="mbarT"></span></button>
+</section>
+
+<style>
+.pvb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:12px}
+@media(max-width:700px){.pvb{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="v-ventas" hidden>
+  <h2 class="h2">Ventas</h2>
+  <div class="chips" id="pvF" role="tablist">
+    <button data-f="ventas" aria-pressed="true">Ventas</button>
+    <button data-f="dev" aria-pressed="false">Devoluciones y garantías</button>
+    <button data-f="apa" aria-pressed="false">Apartados</button>
+    <button data-f="cot" aria-pressed="false">Cotizaciones</button>
+    <button data-f="fac" aria-pressed="false">Exportar para facturar</button>
+  </div>
+  <div id="pv-ventas"><div class="pvb"><input id="pvFecha" type="date" aria-label="Fecha"><input id="pvQ" type="search" placeholder="Buscar por folio, cliente o quién atendió" aria-label="Buscar venta"><span class="hint" id="pvRes"></span></div><div class="card"><table class="stack" id="pvTab"></table></div></div>
+  <div id="pv-dev" hidden><p class="hint">Las devoluciones regresan las piezas al inventario. Las garantías registran la pieza defectuosa y su seguimiento con el proveedor. Para registrar una, busca la venta en la pestaña Ventas y elige Devolver.</p><div class="card"><table class="stack" id="devTab"></table></div></div>
+  <div id="pv-apa" hidden><label class="row hint" style="margin-bottom:10px"><input type="checkbox" id="apaVig" checked> Solo vigentes</label><p class="hint">Para crear un apartado, arma la venta con un cliente asignado y elige Apartar.</p><div class="card"><table class="stack" id="apaTab"></table></div></div>
+  <div id="pv-cot" hidden><p class="hint">Para crear una cotización, arma la venta y elige Cotizar. Si sigue vigente, al pasarla a venta se respetan sus precios.</p><div class="card"><table class="stack" id="cotTab"></table></div></div>
+  <div id="pv-fac" hidden>
+    <div class="card"><div class="cierre-ctl"><label>Desde<input id="facDe" type="date"></label><label>Hasta<input id="facA" type="date"></label><label>Sucursal<select id="facSuc"></select></label></div></div>
+    <div class="kpis" id="facRes"></div>
+    <p class="hint" id="facWarn" style="color:var(--warn)"></p>
+    <div class="row"><button class="pri" id="facCon"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Exportar ventas con factura</button><button id="facGlob"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Exportar para factura global</button></div>
+    <p class="hint">Genera un CSV (se abre en Excel) con un renglón por concepto: datos del receptor, forma y método de pago SAT, claves de producto y unidad, cantidades, descuentos e IVA. Las ventas a público en general van con RFC XAXX010101000 para la factura global.</p>
+  </div>
+</section>
+<section id="v-sincronizar" hidden><h2 class="h2">Sincronizar</h2><div id="syncBody"></div></section>
+
+<section id="v-buscar" hidden>
+  <h2 class="h2" style="margin-bottom:12px">¿Dónde hay existencia?</h2>
+  <input id="q2" class="big" type="search" placeholder="SKU, nombre, marca o modelo compatible" autocomplete="off">
+  <label class="row hint" style="margin:10px 0"><input type="checkbox" id="soloOtras"> Solo lo que no tengo en mi sucursal y sí hay en otra</label>
+  <div class="card scroll"><table class="mx" id="mx"></table></div>
+  <p class="hint">La sucursal activa va resaltada. "En tránsito" son piezas ya enviadas por traspaso que aún no se reciben.</p>
+</section>
+
+<section id="v-traspasos" hidden>
+  <div class="row"><h2 class="h2">Traspasos entre sucursales</h2><button class="pri" id="nuevoTr">Nuevo traspaso</button></div>
+  <div class="chips" id="trF">
+    <button data-f="enviar" aria-pressed="true">Por enviar</button>
+    <button data-f="recibir" aria-pressed="false">Por recibir</button>
+    <button data-f="pedidos" aria-pressed="false">Mis solicitudes</button>
+    <button data-f="todos" aria-pressed="false">Historial</button>
+  </div>
+  <p class="hint" id="trHelp"></p>
+  <div class="trs" id="trs"></div>
+</section>
+
+<section id="v-inventario" hidden>
+  <div class="row"><h2 class="h2">Inventario · <span id="invSuc"></span></h2><button class="pri" id="nuevaEnt">Entrada de mercancía</button></div>
+  <div class="chips" id="invF">
+    <button data-f="exist" aria-pressed="true">Existencias</button>
+    <button data-f="ent" aria-pressed="false">Entradas</button>
+    <button data-f="mov" aria-pressed="false">Movimientos</button>
+    <button data-f="val" aria-pressed="false">Valuación</button>
+  </div>
+  <div id="inv-exist">
+    <div class="card sug" id="sug" hidden></div>
+    <div class="inv-top"><input id="q3" type="search" placeholder="Filtrar por SKU, nombre o marca" autocomplete="off"><label class="row hint"><input type="checkbox" id="bajo"> Bajo mínimo</label></div>
+    <div class="card"><table class="stack" id="inv"></table></div>
+  </div>
+  <div id="inv-ent" hidden><div class="card"><table class="stack" id="ents"></table></div></div>
+  <div id="inv-mov" hidden>
+    <div class="inv-top"><input id="q5" type="search" placeholder="Filtrar por SKU o folio" autocomplete="off"><span></span></div>
+    <div class="card"><table class="stack" id="movs"></table></div>
+    <p class="hint">Registra entradas de proveedor, ajustes, traspasos y ventas canceladas. Las ventas normales se consultan en Cierres.</p>
+  </div>
+  <div id="inv-val" hidden></div>
+</section>
+
+<section id="v-clientes" hidden>
+  <div class="row"><h2 class="h2">Clientes</h2><button class="pri" id="nuevoCli">Nuevo cliente</button></div>
+  <div class="cols" style="margin-top:14px">
+    <div>
+      <div class="row" style="margin-bottom:10px"><input id="q6" type="search" placeholder="Buscar por nombre, teléfono o RFC" style="flex:1"><label class="row hint"><input type="checkbox" id="conSaldo"> Con saldo</label></div>
+      <div class="clis" id="clis"></div>
+    </div>
+    <div class="card" id="cliDet"><p class="hint">Elige un cliente para ver su detalle, o crea uno nuevo.</p></div>
+  </div>
+</section>
+
+<section id="v-cierres" hidden>
+  <h2 class="h2">Cierres</h2>
+  <div class="card" style="margin-top:12px">
+    <div class="cierre-ctl">
+      <label>Periodo<select id="cTipo"><option value="dia">Día</option><option value="semana">Semana (lun–dom)</option><option value="quincena">Quincena</option><option value="mes">Mes</option></select></label>
+      <label>Fecha de referencia<input id="cFecha" type="date"></label>
+      <label>Sucursal<select id="cSuc"></select></label>
+      <button class="pri" id="cCalc">Calcular cierre</button>
+    </div>
+  </div>
+  <div id="cOut"></div>
+  <h3 style="margin:24px 0 8px">Cierres guardados</h3>
+  <div class="card"><table class="stack" id="cGuard"></table></div>
+</section>
+
+<section id="v-asistente" hidden>
+  <div class="chat">
+    <div>
+      <div class="row"><h2 class="h2">Asistente del tendero</h2><button class="ghost" id="iaNew">Nueva conversación</button></div>
+      <p class="hint">Pregunta por existencias, compatibilidades, ventas, faltantes, clientes o qué pedir. Consulta los datos del sistema de la sucursal <b id="iaSuc"></b>; no modifica nada.</p>
+      <div class="chips" id="iaSug"></div>
+    </div>
+    <div class="msgs card" id="msgs" aria-live="polite"></div>
+    <form class="ask" id="iaForm"><input id="iaQ" placeholder="Ej. ¿qué le sirve a una FT150 para frenos y dónde hay?" autocomplete="off"><button class="pri" id="iaSend">Preguntar</button></form>
+  </div>
+</section>
+
+<section id="v-catalogo" hidden>
+  <div class="cols">
+    <div class="card mtz">
+      <h2 style="font-size:22px;margin-bottom:10px" id="fpTit">Nuevo producto</h2>
+      <form id="fProd" class="frm">
+        <label>SKU<input id="pSku" required></label>
+        <label>Marca<input id="pMarca" placeholder="Italika, Vento…"></label>
+        <label class="w">Descripción<input id="pNom" required></label>
+        <label>Categoría<input id="pCat" placeholder="Frenos, Motor…"></label>
+        <label>Modelos compatibles<input id="pComp" placeholder="FT150, DM200"></label>
+        <label><span id="lPre">Precio venta</span><input id="pPre" type="number" step="0.01" min="0" required></label>
+        <label class="cost">Costo<input id="pCos" type="number" step="0.01" min="0"></label>
+        <label>Proveedor habitual<select id="pProv"></select></label><label>Clave producto SAT<input id="pSat" placeholder="Ej. 25174800" inputmode="numeric" maxlength="8"></label><label>Clave unidad SAT<input id="pUni" placeholder="H87" maxlength="3"></label><fieldset class="w" id="pPrecios" style="border:1px solid var(--line);border-radius:10px;padding:10px 12px"></fieldset>
+        <div class="row w"><button class="pri" type="submit">Guardar producto</button><button class="ghost" type="button" id="pNew">Limpiar</button></div>
+      </form>
+    </div>
+    <div class="card">
+      <div class="mtz"><h3>Importar productos (CSV)</h3>
+      <p class="hint">Columnas: sku, descripcion, marca, categoria, precio, costo, compatibles. Puedes pegar desde Excel.</p>
+      <input type="file" accept=".csv,.txt" id="fileP">
+      <textarea id="csvP" placeholder="sku,descripcion,marca,categoria,precio,costo,compatibles"></textarea>
+      <button class="pri" id="impP" style="margin-top:8px">Importar productos</button></div>
+      <h3 style="margin-top:18px">Importar existencias (CSV)</h3>
+      <p class="hint">Columnas: sku, sucursal (código), existencia, minimo. Reemplaza la existencia de esa sucursal.</p>
+      <input type="file" accept=".csv,.txt" id="fileI">
+      <textarea id="csvI" placeholder="sku,sucursal,existencia,minimo"></textarea>
+      <button class="pri" id="impI" style="margin-top:8px">Importar existencias</button>
+      <p class="hint" id="impMsg"></p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <div class="row"><h2 style="font-size:22px;margin-inline-end:auto">Productos</h2><input id="q4" type="search" placeholder="Filtrar" style="max-width:320px"></div>
+    <div class="scroll"><table id="prods"></table></div>
+  </div>
+</section>
+
+<section id="v-usuarios" hidden>
+  <div class="row"><h2 class="h2">Usuarios y perfiles</h2><button class="pri mtz" id="nuevoUsr"><i class="ti ti-user-plus" aria-hidden="true"></i> Nuevo usuario</button></div>
+  <div class="card" style="margin-top:14px"><h3 style="margin-bottom:6px">Usuarios</h3><p class="hint" style="margin:0 0 6px">Cada persona entra a la caja con su PIN. Las ventas, traspasos y cierres quedan a su nombre.</p><table class="stack" id="usrs"></table></div>
+  <div class="card" style="margin-top:18px">
+    <div class="row"><h3 style="margin-inline-end:auto">Perfiles y permisos</h3><button class="mtz" id="nuevoPerf"><i class="ti ti-plus" aria-hidden="true"></i> Nuevo perfil</button><button class="pri mtz" id="savePerf" disabled>Guardar cambios</button></div>
+    <p class="hint">Marca qué módulos ve cada perfil y qué acciones puede hacer. El menú y los botones se ocultan según el perfil de quien entra. Administrador siempre tiene todo.</p>
+    <div class="scroll"><table id="perfs" class="mtx"></table></div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <h3 style="margin-bottom:10px">Bloqueo de caja</h3>
+    <div class="row"><label class="hint" style="display:grid;gap:4px">Bloquear tras minutos sin uso (0 = nunca)<input id="lockMin" type="number" min="0" max="240" step="1" style="max-width:200px"></label><button id="saveLock" style="align-self:end">Guardar</button></div>
+    <p class="hint">El PIN separa quién opera cada caja y qué ve cada quien. No sustituye la seguridad de una cuenta: quien puede editar esta página en claude.ai puede ver los datos.</p>
+  </div>
+</section>
+<section id="v-configuracion" hidden>
+  <div class="row"><h2 class="h2">Configuración del sistema</h2><button class="pri" id="cfgSave">Guardar configuración</button></div>
+  <p class="hint" id="cfgMsg">Aplica a todas las sucursales.</p>
+  <div class="card nomtz" style="margin-top:12px"><p style="margin:0">La configuración del negocio, las sucursales y los proveedores los administra la <b>Matriz</b> y llegan en su paquete. Aquí solo ajustas esta computadora.</p></div>
+  <div class="card" id="localCfg" style="margin-top:12px" hidden></div>
+  <div class="cols mtz" style="margin-top:12px">
+    <div class="cfg">
+      <div class="card"><h3>Negocio y ticket</h3>
+        <div class="frm">
+          <label class="w">Nombre comercial<input id="cNeg"></label>
+          <label>RFC<input id="cRfc"></label>
+          <label>Teléfono<input id="cTel"></label>
+          <label class="w">Dirección<input id="cDir"></label>
+          <label class="w">Pie de ticket<input id="cPie" placeholder="Gracias por su compra · Cambios con ticket en 7 días"></label>
+        </div>
+      </div>
+      <div class="card"><h3>Impuestos y precios</h3>
+        <div class="frm">
+          <label>IVA %<input id="cIva" type="number" min="0" step="0.01"></label>
+          <label class="chk"><input type="checkbox" id="cIncl"> Los precios ya incluyen IVA</label>
+          <label>Descuento taller %<input id="cDT" type="number" min="0" max="100" step="0.5"></label>
+          <label>Descuento mayoreo %<input id="cDM" type="number" min="0" max="100" step="0.5"></label>
+        </div>
+      </div>
+      <div class="card"><h3>Ventas y caja</h3>
+        <div class="frm">
+          <label class="chk w"><input type="checkbox" id="cPEf"> Efectivo</label>
+          <label class="chk w"><input type="checkbox" id="cPTa"> Tarjeta</label>
+          <label class="chk w"><input type="checkbox" id="cPTr"> Transferencia</label>
+          <label class="chk w"><input type="checkbox" id="cPCr"> Crédito a clientes</label>
+          <label class="chk w"><input type="checkbox" id="cSinEx"> Permitir vender sin existencia (deja el inventario en negativo)</label>
+          <label class="chk w" style="display:none"><input type="checkbox" id="cCaj"> Obligar a capturar quién atiende antes de cobrar</label>
+          <label>Fondo de caja por sucursal<input id="cFondo" type="number" min="0" step="0.01"></label>
+          <label>Cancelar ventas hasta (horas)<input id="cCanc" type="number" min="0" step="1"></label>
+          <label class="chk w"><input type="checkbox" id="cTurno"> Pedir abrir turno para cobrar</label>
+          <label>Anticipo mínimo de apartado (%)<input id="cApM" type="number" min="0" max="100"></label>
+          <label>Días para liquidar un apartado<input id="cApD" type="number" min="1"></label>
+          <label>Vigencia de cotizaciones (días)<input id="cCoD" type="number" min="1"></label>
+        </div>
+      </div>
+      <div class="card"><h3>Datos para facturar</h3>
+        <p class="hint">Valores que se usan al exportar ventas para facturar en otro sistema cuando el producto no tiene los suyos.</p>
+        <div class="frm">
+          <label>Clave producto SAT predeterminada<input id="cSat" maxlength="8"></label>
+          <label>Clave unidad SAT predeterminada<input id="cUni" maxlength="3"></label>
+          <label class="w">Pagos con tarjeta se exportan como<select id="cFTa"><option value="04">04 · Tarjeta de crédito</option><option value="28">28 · Tarjeta de débito</option></select></label>
+        </div>
+      </div>
+    </div>
+    <div class="cfg">
+      <div class="card"><h3>Sucursales</h3>
+        <div id="sucList"></div>
+        <form id="fSuc" class="frm" style="margin-top:12px">
+          <label>Código<input id="sCod" placeholder="TOL" maxlength="12" required></label>
+          <label>Nombre<input id="sNom" placeholder="Toluca Centro" required></label>
+          <label class="w">Dirección / teléfono<input id="sDir"></label>
+          <button class="pri w" type="submit">Guardar sucursal</button>
+        </form>
+      </div>
+      <div class="card"><h3>Proveedores</h3>
+        <div class="tagl" id="provs"></div>
+        <form class="row" id="fProv"><input id="provN" placeholder="Nombre del proveedor" style="flex:1"><button type="submit">Agregar</button></form>
+      </div>
+      <div class="card"><h3>Asistente IA</h3>
+        <div class="frm"><label class="w">Indicaciones para el asistente<textarea id="cIA" style="font-family:inherit;font-size:16px" placeholder="Ej. Recomienda siempre la marca Kurazai cuando haya existencia. El taller de la Matriz tiene descuento."></textarea></label></div>
+      </div>
+      <div class="card"><h3>Datos de ejemplo</h3>
+        <p class="hint">Borra los productos, clientes y existencias marcados como ejemplo para empezar con tu información real.</p>
+        <button class="danger" id="delSample">Borrar datos de ejemplo</button>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+</div>
+</div>
+
+<dialog id="dlg"><div class="dh"><h3 id="dT"></h3><button class="ghost" id="dX" aria-label="Cerrar">✕</button></div><div class="db" id="dB"></div><div class="df" id="dF"></div></dialog>
+<div id="toast" role="status"></div>
+
+<dialog id="pay" aria-label="Cobrar">
+  <div class="pg" id="payForm">
+    <div class="pl">
+      <span class="lb">Total a cobrar</span>
+      <span class="big" id="payTot"></span>
+      <span class="lb" id="payCli"></span>
+      <div class="mets" id="payMet" role="group" aria-label="Forma de pago"></div>
+    </div>
+    <div class="pr2">
+      <div class="row"><h3 style="margin-inline-end:auto" id="payTit">Efectivo recibido</h3><button class="ghost" id="payX" aria-label="Cerrar" style="min-width:44px;padding:0"><i class="ti ti-x"></i></button></div>
+      <div id="payCash">
+        <div class="disp"><span class="hint">Recibido</span><b id="payRec">$0.00</b></div>
+        <div class="quick" id="payQuick" style="margin:10px 0"></div>
+        <div class="kp" id="payKp"></div>
+      </div>
+      <div id="payOther" hidden>
+        <label class="hint" style="display:grid;gap:4px">Referencia (opcional)<input id="payRef" placeholder="Últimos 4 dígitos, folio de transferencia…" autocomplete="off"></label>
+      </div>
+      <label class="row" id="payFacL" style="font-size:15px"><input type="checkbox" id="payFac"> El cliente requiere factura</label>
+      <div class="chg" id="payChg"></div>
+      <p class="hint" id="payMsg" style="margin:0;color:var(--warn)"></p>
+      <button class="pri go" id="payGo" style="margin-top:auto">Cobrar</button>
+    </div>
+  </div>
+  <div class="ok" id="payOk" hidden>
+    <span class="ic"><i class="ti ti-check"></i></span>
+    <span class="hint" id="okLbl">Cambio</span>
+    <span class="big" id="okAmt"></span>
+    <span class="hint" id="okFol"></span>
+    <div class="row" style="justify-content:center;margin-top:10px"><button class="ghost" id="okTk"><i class="ti ti-receipt" aria-hidden="true"></i> Ver ticket</button><button class="ghost" id="okCopy"><i class="ti ti-copy" aria-hidden="true"></i> Copiar ticket</button><button class="pri" id="okNew" style="min-width:200px"><i class="ti ti-plus" aria-hidden="true"></i> Nueva venta</button></div>
+  </div>
+</dialog>
+<div class="lock" id="setup" hidden role="dialog" aria-modal="true" aria-label="Configurar esta computadora" style="z-index:31">
+  <div class="lkw"><svg width="54" height="54" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="#E5E7EB" stroke-width="3"/><path d="M20 3a17 17 0 0 1 0 34z" fill="#0E9AA7"/><path d="M20 13l1.8 5.2L27 20l-5.2 1.8L20 27l-1.8-5.2L13 20l5.2-1.8z" fill="#fff"/></svg><div id="stBody"></div></div>
+</div>
+<div class="lock" id="lock" role="dialog" aria-modal="true" aria-label="Acceso a la caja">
+  <div class="lkw">
+    <svg width="54" height="54" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="#E5E7EB" stroke-width="3"/><path d="M20 3a17 17 0 0 1 0 34z" fill="#0E9AA7"/><path d="M20 13l1.8 5.2L27 20l-5.2 1.8L20 27l-1.8-5.2L13 20l5.2-1.8z" fill="#fff"/></svg>
+    <div id="lkBody"><p class="hint">Cargando…</p></div>
+  </div>
+</div>
+<script src="js/bridge.js"></script>
+<script src="js/core.js"></script>
+<script src="js/vender.js"></script>
+<script src="js/turnos.js"></script>
+<script src="js/postventa.js"></script>
+<script src="js/modulos.js"></script>
+<script src="js/acceso.js"></script>
+<script src="js/desk.js"></script>
+<script src="js/render.js"></script>
+<script src="js/events.js"></script>
+<script src="js/boot.js"></script>
+</body>
+</html>

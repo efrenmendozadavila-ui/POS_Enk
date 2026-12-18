@@ -1,0 +1,43 @@
+name: Enkil POS · instalador Windows
+
+on:
+  push:
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/enkil-pos-windows.yml'
+    tags: ['enkil-v*']
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Instalar dependencias
+        run: npm ci --ignore-scripts
+      - name: Pruebas de sincronización
+        run: |
+          npm rebuild better-sqlite3
+          npm test
+      - name: Compilar instalador
+        run: npm run dist:win
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EnkilPOS-Windows
+          path: desktop/dist/*.exe
+          if-no-files-found: error
+      - name: Publicar versión
+        if: startsWith(github.ref, 'refs/tags/enkil-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: desktop/dist/*.exe
