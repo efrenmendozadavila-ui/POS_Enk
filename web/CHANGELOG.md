@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## Escritorio 1.1.0 · 2026-12-17
+- **Niveles de acceso por módulo** en los perfiles: Sin acceso, Solo consulta o Edición. Cada pantalla oculta lo que el nivel no permite y las funciones lo validan antes de actuar. Por ejemplo, el cajero consulta clientes y les vende, pero no los crea ni los edita.
+- Si la base de datos no abre al iniciar, la app muestra un mensaje con la carpeta de datos y cómo restaurar.
+
 ## Escritorio 1.0.0 · 2026-12-17
 App de escritorio para Windows en [`desktop/`](../desktop) (fase 1 de producción para la red Flacos / Dimor).
 - Instalación como **Matriz Dimor** o **Sucursal**, cada una con su base SQLite, sin internet.

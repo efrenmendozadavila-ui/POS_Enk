@@ -1,12 +1,26 @@
 /* ---------- perfiles, usuarios y acceso ---------- */
-const MODS=[{id:'vender',n:'Vender',i:'shopping-cart'},{id:'ventas',n:'Ventas',i:'receipt'},{id:'buscar',n:'Buscar en sucursales',s:'Buscar',i:'search'},{id:'traspasos',n:'Traspasos',i:'arrows-exchange'},{id:'inventario',n:'Inventario',i:'packages'},{id:'clientes',n:'Clientes',i:'users'},{id:'cierres',n:'Cierres',i:'report-money'},{id:'asistente',n:'Asistente IA',i:'sparkles'},{id:'catalogo',n:'Catálogo',i:'tags'},{id:'sincronizar',n:'Sincronizar',i:'refresh'},{id:'usuarios',n:'Usuarios',i:'user-shield'},{id:'configuracion',n:'Configuración',s:'Ajustes',i:'settings'}];
-const ACC=[['ventaCredito','Vender a crédito'],['cancelarVenta','Cancelar ventas'],['devoluciones','Devoluciones y garantías'],['apartados','Apartados'],['retirosCaja','Retiros y depósitos de caja'],['exportarFactura','Exportar para facturar'],['editarClientes','Crear y editar clientes'],['enviarTraspaso','Enviar y cancelar traspasos'],['registrarEntrada','Registrar entradas de proveedor'],['ajustarInventario','Ajustar existencias'],['verCostos','Ver costos, utilidad y valuación'],['borrarProductos','Borrar productos'],['todasSucursales','Cierres de todas las sucursales']];
+const MODS=[
+  {id:'vender',n:'Vender',i:'shopping-cart',ver:'Ve productos y precios',ed:'Cobra, cotiza, aparta y abre turno'},
+  {id:'ventas',n:'Ventas',i:'receipt',ver:'Consulta ventas, tickets, apartados y cotizaciones',ed:'Devuelve, cancela, abona y entrega apartados'},
+  {id:'buscar',n:'Buscar en sucursales',s:'Buscar',i:'search',soloVer:true,ver:'Consulta existencias de la red'},
+  {id:'traspasos',n:'Traspasos',i:'arrows-exchange',ver:'Consulta traspasos',ed:'Pide, envía, recibe y cancela'},
+  {id:'inventario',n:'Inventario',i:'packages',ver:'Consulta existencias, movimientos y kárdex',ed:'Ajusta existencias y registra entradas'},
+  {id:'clientes',n:'Clientes',i:'users',ver:'Consulta clientes y les vende',ed:'Crea, edita y registra abonos'},
+  {id:'cierres',n:'Cierres',i:'report-money',ver:'Calcula y consulta cierres',ed:'Guarda cierres con arqueo'},
+  {id:'asistente',n:'Asistente IA',i:'sparkles',soloVer:true,ver:'Hace preguntas'},
+  {id:'catalogo',n:'Catálogo',i:'tags',ver:'Consulta productos y precios',ed:'Crea, edita e importa productos y existencias'},
+  {id:'sincronizar',n:'Sincronizar',i:'refresh',ver:'Consulta el estado y el historial',ed:'Genera e importa paquetes'},
+  {id:'usuarios',n:'Usuarios',i:'user-shield',ver:'Consulta usuarios y perfiles',ed:'Da de alta usuarios y cambia permisos'},
+  {id:'configuracion',n:'Configuración',s:'Ajustes',i:'settings',ver:'Consulta la configuración',ed:'Cambia configuración, impresora y respaldos'}];
+const ACC=[['ventaCredito','Vender a crédito'],['cancelarVenta','Cancelar ventas'],['devoluciones','Devoluciones y garantías'],['apartados','Apartados'],['retirosCaja','Retiros y depósitos de caja'],['exportarFactura','Exportar para facturar'],['enviarTraspaso','Enviar y cancelar traspasos'],['registrarEntrada','Registrar entradas de proveedor'],['ajustarInventario','Ajustar existencias'],['verCostos','Ver costos, utilidad y valuación'],['borrarProductos','Borrar productos'],['todasSucursales','Cierres de todas las sucursales']];
+const NIV={no:'Sin acceso',ver:'Solo consulta',editar:'Edición'};
 const allOf=l=>Object.fromEntries(l.map(x=>[x,true]));
+const lv=o=>Object.fromEntries(Object.entries(o).flatMap(([k,ids])=>ids.split(' ').map(i=>[i,k])));
 const DEF_PERF={
-  admin:{nombre:'Administrador',mods:allOf(MODS.map(m=>m.id)),acc:allOf(ACC.map(a=>a[0]))},
-  encargado:{nombre:'Encargado',mods:allOf(['vender','ventas','buscar','traspasos','inventario','clientes','cierres','asistente','catalogo','sincronizar']),acc:allOf(['ventaCredito','cancelarVenta','devoluciones','apartados','retirosCaja','exportarFactura','editarClientes','enviarTraspaso','registrarEntrada','ajustarInventario','verCostos'])},
-  cajero:{nombre:'Cajero',mods:allOf(['vender','ventas','buscar','traspasos','clientes','asistente']),acc:allOf(['ventaCredito','editarClientes','apartados'])},
-  almacen:{nombre:'Almacén',mods:allOf(['buscar','traspasos','inventario','catalogo','sincronizar']),acc:allOf(['enviarTraspaso','registrarEntrada','ajustarInventario'])}
+  admin:{nombre:'Administrador',mods:Object.fromEntries(MODS.map(m=>[m.id,m.soloVer?'ver':'editar'])),acc:allOf(ACC.map(a=>a[0]))},
+  encargado:{nombre:'Encargado',mods:lv({editar:'vender ventas traspasos inventario clientes cierres catalogo sincronizar',ver:'buscar asistente'}),acc:allOf(['ventaCredito','cancelarVenta','devoluciones','apartados','retirosCaja','exportarFactura','enviarTraspaso','registrarEntrada','ajustarInventario','verCostos'])},
+  cajero:{nombre:'Cajero',mods:lv({editar:'vender traspasos',ver:'ventas buscar clientes asistente'}),acc:allOf(['ventaCredito','apartados'])},
+  almacen:{nombre:'Almacén',mods:lv({editar:'traspasos inventario sincronizar',ver:'buscar catalogo'}),acc:allOf(['enviarTraspaso','registrarEntrada','ajustarInventario'])}
 };
 let lkMode='load',PERF={},USER=null,usrLoaded=false,lkSel=null,pinBuf='',perfDraft=null;
 const AVC=['#0E9AA7','#7c3aed','#e0115f','#d97706','#2563eb','#059669','#475569','#be185d'];
@@ -14,10 +28,14 @@ const ini=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join
 const avatar=(u,cls='av')=>'<span class="'+cls+'" style="background:'+esc(u.color||AVC[0])+'" aria-hidden="true">'+esc(ini(u.nombre))+'</span>';
 function buildPerf(){
   PERF={};for(const[k,v]of Object.entries(DEF_PERF))PERF[k]=JSON.parse(JSON.stringify(v));
-  S.perf.forEach(p=>{if(p.id!=='admin')PERF[p.id]={nombre:p.nombre||p.id,mods:{...(p.mods||{})},acc:{...(p.acc||{})}}});
+  S.perf.forEach(p=>{if(p.id!=='admin')PERF[p.id]={nombre:p.nombre||p.id,mods:Object.fromEntries(MODS.map(m=>[m.id,nivelDe(p,m)])),acc:{...(p.acc||{})}}});
 }
+/* compatibilidad: perfiles guardados con true/false pasan a niveles */
+function nivelDe(p,m){const v=p.mods?.[m.id];if(v==='editar'||v==='ver')return m.soloVer&&v==='editar'?'ver':v;if(v===true)return m.soloVer||(m.id==='clientes'&&p.acc?.editarClientes===false)?'ver':'editar';return 'no'}
 const perfOf=u=>PERF[u?.perfil]||{nombre:'Sin perfil',mods:{},acc:{}};
-const canM=m=>!!USER&&(USER.perfil==='admin'||!!perfOf(USER).mods[m]);
+const nivel=m=>!USER?'no':USER.perfil==='admin'?'editar':(perfOf(USER).mods[m]||'no');
+const canM=m=>nivel(m)!=='no';
+const canE=m=>nivel(m)==='editar';
 const canA=a=>!!USER&&(USER.perfil==='admin'||!!perfOf(USER).acc[a]);
 const allowedSucs=()=>{if(isSuc()){const s=S.suc.filter(x=>x.id===INST.suc);return s.length?s:[{id:INST.suc,nombre:INST.nombre}]}const a=USER?.sucursales;return a&&a.length?S.suc.filter(s=>a.includes(s.id)):S.suc};
 const puedeAqui=u=>!isSuc()||!u.sucursales?.length||u.sucursales.includes(INST.suc);
@@ -87,16 +105,19 @@ function renderMe(){
 
 /* módulo usuarios */
 function renderUsr(){
+  const ed=canE('usuarios')&&isMatriz();['#nuevoUsr','#nuevoPerf','#savePerf'].forEach(s=>$(s).hidden=!ed);$('#saveLock').hidden=!canE('usuarios');
   const us=[...S.usr].sort((a,b)=>(a.activo===false)-(b.activo===false)||String(a.nombre).localeCompare(b.nombre));
-  $('#usrs').innerHTML='<thead><tr><th>Usuario</th><th>Perfil</th><th>Sucursales</th><th>Estado</th><th></th></tr></thead><tbody>'+(us.map(u=>'<tr><td><span class="ucell">'+avatar(u)+'<b>'+esc(u.nombre)+'</b>'+(u.id===USER?.id?' <span class="badge">Tú</span>':'')+'</span></td><td>'+esc(perfOf(u).nombre)+'</td><td>'+(u.sucursales?.length?u.sucursales.map(s=>esc(sucName(s))).join(', '):'Todas')+'</td><td><span class="badge '+(u.activo===false?'g':'o')+'">'+(u.activo===false?'Inactivo':'Activo')+'</span></td><td>'+(isMatriz()?'<button class="ghost" data-eu="'+esc(u.id)+'">Editar</button>':'')+'</td></tr>').join('')||'<tr><td colspan="5" class="hint">Sin usuarios.</td></tr>')+'</tbody>';
+  $('#usrs').innerHTML='<thead><tr><th>Usuario</th><th>Perfil</th><th>Sucursales</th><th>Estado</th><th></th></tr></thead><tbody>'+(us.map(u=>'<tr><td><span class="ucell">'+avatar(u)+'<b>'+esc(u.nombre)+'</b>'+(u.id===USER?.id?' <span class="badge">Tú</span>':'')+'</span></td><td>'+esc(perfOf(u).nombre)+'</td><td>'+(u.sucursales?.length?u.sucursales.map(s=>esc(sucName(s))).join(', '):'Todas')+'</td><td><span class="badge '+(u.activo===false?'g':'o')+'">'+(u.activo===false?'Inactivo':'Activo')+'</span></td><td>'+(isMatriz()&&canE('usuarios')?'<button class="ghost" data-eu="'+esc(u.id)+'">Editar</button>':'')+'</td></tr>').join('')||'<tr><td colspan="5" class="hint">Sin usuarios.</td></tr>')+'</tbody>';
   const lm=$('#lockMin');if(document.activeElement!==lm)lm.value=cfg.bloqueoMin;
   renderPerf();
 }
 function renderPerf(){
   const P=perfDraft||PERF,ids=Object.keys(P).sort((a,b)=>(a!=='admin')-(b!=='admin')||(a in DEF_PERF?0:1)-(b in DEF_PERF?0:1));
-  const cell=(pid,grp,k)=>'<td><input type="checkbox" aria-label="'+esc(P[pid].nombre)+': '+esc(k)+'" data-pm="'+esc(pid)+'|'+grp+'|'+k+'"'+(pid==='admin'||P[pid][grp][k]?' checked':'')+(pid==='admin'||isSuc()?' disabled':'')+'></td>';
+  const ro=pid=>pid==='admin'||isSuc()||!canE('usuarios');
+  const sel=(pid,m)=>{const v=pid==='admin'?(m.soloVer?'ver':'editar'):P[pid].mods[m.id]||'no';return '<td><select aria-label="'+esc(P[pid].nombre)+': '+esc(m.n)+'" data-pm="'+esc(pid)+'|mods|'+m.id+'" class="nv nv-'+v+'"'+(ro(pid)?' disabled':'')+'>'+(m.soloVer?['no','ver']:['no','ver','editar']).map(k=>'<option value="'+k+'"'+(k===v?' selected':'')+'>'+(m.soloVer&&k==='ver'?'Acceso':NIV[k])+'</option>').join('')+'</select></td>'};
+  const cell=(pid,grp,k)=>'<td><input type="checkbox" aria-label="'+esc(P[pid].nombre)+': '+esc(k)+'" data-pm="'+esc(pid)+'|'+grp+'|'+k+'"'+(pid==='admin'||P[pid][grp][k]?' checked':'')+(ro(pid)?' disabled':'')+'></td>';
   $('#perfs').innerHTML='<thead><tr><th>Permiso</th>'+ids.map(id=>'<th>'+esc(P[id].nombre)+'<small>'+S.usr.filter(u=>u.perfil===id&&u.activo!==false).length+' usuarios</small>'+(id in DEF_PERF?'':'<button class="ghost" data-dpf="'+esc(id)+'">Borrar</button>')+'</th>').join('')+'</tr></thead><tbody>'+
-    '<tr class="grp"><td colspan="'+(ids.length+1)+'">Módulos que ve</td></tr>'+MODS.map(m=>'<tr><td><i class="ti ti-'+m.i+'" aria-hidden="true"></i> '+m.n+'</td>'+ids.map(id=>cell(id,'mods',m.id)).join('')+'</tr>').join('')+
+    '<tr class="grp"><td colspan="'+(ids.length+1)+'">Módulos: sin acceso, solo consulta o edición</td></tr>'+MODS.map(m=>'<tr><td><i class="ti ti-'+m.i+'" aria-hidden="true"></i> '+m.n+'<small class="mhint">Consulta: '+esc(m.ver)+(m.ed?' · Edición: '+esc(m.ed):'')+'</small></td>'+ids.map(id=>sel(id,m)).join('')+'</tr>').join('')+
     '<tr class="grp"><td colspan="'+(ids.length+1)+'">Acciones</td></tr>'+ACC.map(([k,n])=>'<tr><td>'+n+'</td>'+ids.map(id=>cell(id,'acc',k)).join('')+'</tr>').join('')+'</tbody>';
   $('#savePerf').disabled=!perfDraft;
 }

@@ -159,5 +159,12 @@ H('print:text', async (text, opt = {}) => {
   });
 });
 
-app.whenReady().then(() => { open(); createWindow(); });
+app.whenReady().then(() => {
+  try { open(); }
+  catch (e) {
+    dialog.showErrorBox('Enkil POS no pudo abrir su base de datos', `${e && e.message || e}\n\nCarpeta de datos: ${DATA}\nRevisa que no haya otra copia de Enkil POS abierta. Si el problema sigue, restaura un respaldo de la carpeta "respaldos".`);
+    app.quit(); return;
+  }
+  createWindow();
+});
 app.on('window-all-closed', () => { try { store && store.close(); } catch {} app.quit(); });

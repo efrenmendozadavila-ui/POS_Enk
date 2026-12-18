@@ -20,7 +20,7 @@ function renderRes(){
       '<span class="pr">'+money(precioDe(cur,p.id)*(1-d/100))+(d?'<s>'+money(precioDe(cur,p.id))+'</s>':'')+'</span>'+
       '<span class="st"><span class="badge '+(h>0?'o':'b')+'">Aquí '+h+'</span>'+(ot?'<span class="badge g">Otras '+ot+'</span>':'')+(tr?'<span class="badge w">Tránsito '+tr+'</span>':'')+'</span>';
     if(can)return '<button type="button" class="tile" data-add="'+esc(p.id)+'" aria-label="Agregar '+esc(p.nombre)+'">'+inner+(inT?'<span class="qn">'+inT+'</span>':'<span class="add"><i class="ti ti-plus"></i></span>')+'</button>';
-    return '<div class="tile out">'+inner+(o.length?'<button type="button" data-pedir="'+esc(p.id)+'"><i class="ti ti-truck-delivery" aria-hidden="true"></i> Pedir a '+esc(o[0].s.nombre)+'</button>':'<span class="hint" style="font-size:12px">Sin existencia en sucursales</span>')+'</div>';
+    return '<div class="tile out">'+inner+(o.length&&canE('traspasos')?'<button type="button" data-pedir="'+esc(p.id)+'"><i class="ti ti-truck-delivery" aria-hidden="true"></i> Pedir a '+esc(o[0].s.nombre)+'</button>':'<span class="hint" style="font-size:12px">Sin existencia en sucursales</span>')+'</div>';
   }).join('');
 }
 function addTk(k,n=1){
@@ -44,16 +44,17 @@ function renderTk(force){
   box.innerHTML=ticket.length?ticket.map((l,i)=>{const h=qty(cur,l.sku),o=others(l.sku),pu=r2(l.precio*(1-d/100));
     return '<div class="tl"><div><b>'+esc(l.nombre)+'</b><div class="hint" style="font-size:13px">'+esc(l.sku)+' · '+money(pu)+' c/u'+(d?' · −'+d+'%':'')+'</div></div><div class="num"><b>'+money(pu*l.qty)+'</b></div>'+
     '<div class="q"><button type="button" data-dec="'+i+'" aria-label="Quitar una pieza">−</button><span aria-label="Cantidad">'+l.qty+'</span><button type="button" data-inc="'+i+'" aria-label="Agregar una pieza">+</button></div><div><button type="button" class="rm" data-rm="'+i+'" aria-label="Quitar '+esc(l.nombre)+'"><i class="ti ti-trash"></i></button></div>'+
-    (l.qty>h?'<div class="warn"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Solo hay '+h+' aquí.'+(cfg.sinExistencia?' Se venderá en negativo.':'')+(o.length?' <a href="#" data-falt="'+i+'">Pedir '+(l.qty-h)+' a '+esc(o[0].s.nombre)+'</a>':'')+'</div>':'')+'</div>'}).join(''):'<div class="tkempty"><i class="ti ti-shopping-cart"></i>Toca un producto o escanea su código para empezar.</div>';
+    (l.qty>h?'<div class="warn"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Solo hay '+h+' aquí.'+(cfg.sinExistencia?' Se venderá en negativo.':'')+(o.length&&canE('traspasos')?' <a href="#" data-falt="'+i+'">Pedir '+(l.qty-h)+' a '+esc(o[0].s.nombre)+'</a>':'')+'</div>':'')+'</div>'}).join(''):'<div class="tkempty"><i class="ti ti-shopping-cart"></i>Toca un producto o escanea su código para empezar.</div>';
   const T=totals(ticket,d),n=ticket.reduce((a,l)=>a+l.qty,0);
   $('#tot').innerHTML='<span class="hint">'+n+' pieza'+(n===1?'':'s')+' · subtotal</span><span>'+money(T.base)+'</span><span class="hint">IVA '+(+cfg.iva)+'%</span><span>'+money(T.iva)+'</span><span style="align-self:end">Total</span><span class="g">'+money(T.total)+'</span>';
   const bad=!cfg.sinExistencia&&ticket.some(l=>l.qty>qty(cur,l.sku));
-  const tu=turnoAct(),sinTurno=cfg.requerirTurno&&!tu,ajena=!canOperate();
-  $('#cobrar').disabled=!ticket.length||bad||!cur||!USER||sinTurno||ajena;
-  $('#apartar').disabled=$('#cotizar').disabled=!ticket.length||!USER||ajena;$('#apartar').hidden=!canA('apartados');
+  const tu=turnoAct(),sinTurno=cfg.requerirTurno&&!tu,ajena=!canOperate(),ro=!canE('vender');
+  $('#cobrar').disabled=!ticket.length||bad||!cur||!USER||sinTurno||ajena||ro;
+  $('#apartar').disabled=$('#cotizar').disabled=!ticket.length||!USER||ajena||ro;$('#apartar').hidden=!canA('apartados');
   $('#turnoBtn').innerHTML=tu?'<i class="ti ti-clock-play" aria-hidden="true"></i> Turno de '+esc(String(tu.usuario||'').split(' ')[0])+' · '+new Date(tu.abre).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}):'<i class="ti ti-clock-plus" aria-hidden="true"></i> Abrir turno';
   $('#turnoBtn').classList.toggle('pri',!tu&&cfg.requerirTurno);$('#turnoBtn').hidden=ajena;
-  $('#tkMsg').textContent=ajena?'Estás viendo '+sucName(cur)+'; solo puedes vender en '+sucName(INST.suc)+'.':sinTurno?'Abre el turno para empezar a cobrar.':'';
+  $('#turnoBtn').hidden=ajena||ro;
+  $('#tkMsg').textContent=ro?'Tu perfil solo puede consultar productos y precios.':ajena?'Estás viendo '+sucName(cur)+'; solo puedes vender en '+sucName(INST.suc)+'.':sinTurno?'Abre el turno para empezar a cobrar.':'';
   $('#cobrar').firstElementChild.textContent=ticket.length?'Cobrar '+money(T.total):'Cobrar';
   $('#mbar').hidden=!ticket.length||view!=='vender';$('#mbarL').textContent='Ver venta · '+n+' pz';$('#mbarT').textContent=money(T.total);
   try{window.claude?.hot?.snapshot?.(()=>({ticket,cli:tkCli?.id||null}))}catch{}
@@ -64,6 +65,7 @@ const MICON={Efectivo:'cash','Tarjeta':'credit-card',Transferencia:'building-ban
 let PAY=null;
 const metodos=()=>Object.keys(DEF.pagos).filter(k=>cfg.pagos[k]&&(k!=='Crédito'||(tkCli&&+tkCli.limite>0&&canA('ventaCredito'))));
 function openPay(){
+  if(!canE('vender'))return;
   if($('#cobrar').disabled)return;
   const T=totals(ticket,cliDesc(tkCli)),m=metodos();
   if(!m.length){toast('No hay formas de pago activas en Configuración');return}
@@ -129,6 +131,7 @@ function showTicket(v){
   dlg(v.estado==='cancelada'?'Venta cancelada':'Venta '+v.folio,'<pre class="tkt">'+esc(txt)+'</pre>',[...(DESK?[['Imprimir','',()=>{printText(txt);return false}]]:[]),['Copiar','',async()=>{try{await navigator.clipboard.writeText(txt);toast('Ticket copiado')}catch{toast('No se pudo copiar')}return false}],['Listo','pri']]);
 }
 function cancelVenta(id){
+  if(!needE('ventas'))return;
   if(!needOp())return;
   if(!canA('cancelarVenta')){toast('Tu perfil no puede cancelar ventas');return}
   const v=S.ven.find(x=>x.id===id);if(!v||v.estado==='cancelada')return;
@@ -144,10 +147,10 @@ function ventasHoy(){
   const d=hoy(),vs=S.ven.filter(v=>v.suc===cur&&v.dia===d).sort((a,b)=>b.ts-a.ts),ok=vs.filter(v=>v.estado!=='cancelada');
   const by=m=>ok.filter(v=>v.pago===m).reduce((a,v)=>a+v.total,0),cc=canA('cancelarVenta');
   dlg('Ventas de hoy · '+sucName(cur),'<div class="cut">'+['Efectivo','Tarjeta','Transferencia'].map(n=>'<div><span class="hint">'+n+'</span><b>'+money(by(n))+'</b></div>').join('')+'<div style="grid-column:1/-1"><span class="hint">'+ok.length+' ventas'+(by('Crédito')?' · crédito '+money(by('Crédito')):'')+' · total</span><b>'+money(ok.reduce((a,v)=>a+v.total,0))+'</b></div></div>'+
-    (vs.length?'<table><tbody>'+vs.map(v=>'<tr><td>'+esc(v.folio)+(v.estado==='cancelada'?' <span class="badge b">Cancelada</span>':'')+'<div class="hint">'+fh(v.ts)+' · '+esc(v.por)+(v.cliente?' · '+esc(v.cliente.nombre):'')+'</div></td><td class="num">'+money(v.total)+'<div class="hint">'+esc(v.pago)+'</div></td><td class="row" style="flex-wrap:nowrap"><button class="ghost" data-vt="'+esc(v.id)+'">Ver</button>'+(cc&&v.estado!=='cancelada'?'<button class="danger" data-vc="'+esc(v.id)+'">Cancelar</button>':'')+'</td></tr>').join('')+'</tbody></table>':'<p class="hint">Aún no hay ventas hoy.</p>'),[['Cerrar','pri']]);
+    (vs.length?'<table><tbody>'+vs.map(v=>'<tr><td>'+esc(v.folio)+(v.estado==='cancelada'?' <span class="badge b">Cancelada</span>':'')+'<div class="hint">'+fh(v.ts)+' · '+esc(v.por)+(v.cliente?' · '+esc(v.cliente.nombre):'')+'</div></td><td class="num">'+money(v.total)+'<div class="hint">'+esc(v.pago)+'</div></td><td class="row" style="flex-wrap:nowrap"><button class="ghost" data-vt="'+esc(v.id)+'">Ver</button>'+(cc&&canE('ventas')&&v.estado!=='cancelada'?'<button class="danger" data-vc="'+esc(v.id)+'">Cancelar</button>':'')+'</td></tr>').join('')+'</tbody></table>':'<p class="hint">Aún no hay ventas hoy.</p>'),[['Cerrar','pri']]);
 }
 function pickCliente(onPick){
-  dlg('Asignar cliente','<label>Buscar<input id="pcQ" type="search" placeholder="Nombre, teléfono o RFC" autocomplete="off"></label><ul class="pick" id="pcL"></ul>',[...(canA('editarClientes')?[['Nuevo cliente','',()=>{editCliente(null,c=>onPick(c));return false}]]:[]),['Cerrar','ghost']]);
+  dlg('Asignar cliente','<label>Buscar<input id="pcQ" type="search" placeholder="Nombre, teléfono o RFC" autocomplete="off"></label><ul class="pick" id="pcL"></ul>',[...(canE('clientes')?[['Nuevo cliente','',()=>{editCliente(null,c=>onPick(c));return false}]]:[]),['Cerrar','ghost']]);
   const draw=()=>{const q=norm($('#pcQ').value);$('#pcL').innerHTML=S.cli.filter(c=>!q||norm([c.nombre,c.tel,c.rfc].join(' ')).includes(q)).slice(0,12).map(c=>'<li><button type="button" data-pc="'+esc(c.id)+'"><span>'+esc(c.nombre)+' <span class="hint">'+esc(TIPOS[c.tipo]||'')+'</span></span><span class="hint">'+(+c.saldo?'Debe '+money(c.saldo):esc(c.tel||''))+'</span></button></li>').join('')||'<li class="hint">Sin coincidencias.</li>'};
   $('#pcQ').oninput=draw;draw();$('#pcQ').focus();
   $('#pcL').onclick=e=>{const b=e.target.closest('[data-pc]');if(b){onPick(cmap.get(b.dataset.pc));$('#dlg').close()}};

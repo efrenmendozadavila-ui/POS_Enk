@@ -15,6 +15,7 @@ function drawSetup(){
 /* sincronización */
 const SYNCL={sucursal:'Operación de sucursal',matriz:'Catálogo y red de la Matriz',traspaso:'Traspaso'};
 async function exportarPaquete(spec){
+  if(spec.tipo!=='traspaso'&&!needE('sincronizar'))return;
   try{const r=await window.enkil.exportPkg(spec);if(!r)return;
     await setDoc('sync/'+folio('S'),{dir:'envio',tipo:r.tipo,origen:r.origen,destino:r.destino,filas:r.filas,archivo:r.archivo,bytes:r.bytes,por:who(),ts:Date.now()});
     toast('Paquete guardado: '+r.archivo)}catch(e){toast(errMsg(e))}
@@ -30,17 +31,18 @@ async function importarPaquete(){
 }
 const errMsg=e=>String(e?.message||e).replace(/^Error invoking remote method '[^']+': (Error: )?/,'');
 function renderSync(){
+  const dz=canE('sincronizar')?'':' disabled';
   const log=[...S.syn].sort((a,b)=>b.ts-a.ts);
   const last=(dir,f)=>log.find(x=>x.dir===dir&&f(x));
   let h='';
   if(isSuc()){
     const e=last('envio',x=>x.tipo==='sucursal'),r=last('recepcion',x=>x.tipo==='matriz');
-    h='<div class="cols"><div class="card"><h3><i class="ti ti-upload" aria-hidden="true"></i> Enviar a la Matriz</h3><p class="hint">Genera un archivo con las ventas, turnos, inventario, devoluciones, apartados, cotizaciones, clientes y traspasos de esta sucursal. Mándalo a la Matriz por USB, correo o WhatsApp.</p><p>Último envío: <b>'+(e?fh(e.ts):'nunca')+'</b></p><button class="pri" data-sx="sucursal">Generar paquete para la Matriz</button></div>'+
-      '<div class="card"><h3><i class="ti ti-download" aria-hidden="true"></i> Recibir</h3><p class="hint">Importa el paquete de la Matriz (catálogo, precios, usuarios, configuración y existencias de la red) o el archivo de un traspaso que llegó con la mercancía.</p><p>Último de la Matriz: <b>'+(r?fh(r.generado)+' (importado '+fh(r.ts)+')':'nunca')+'</b></p><button class="pri" data-si>Importar paquete</button></div></div>';
+    h='<div class="cols"><div class="card"><h3><i class="ti ti-upload" aria-hidden="true"></i> Enviar a la Matriz</h3><p class="hint">Genera un archivo con las ventas, turnos, inventario, devoluciones, apartados, cotizaciones, clientes y traspasos de esta sucursal. Mándalo a la Matriz por USB, correo o WhatsApp.</p><p>Último envío: <b>'+(e?fh(e.ts):'nunca')+'</b></p><button class="pri" data-sx="sucursal"'+dz+'>Generar paquete para la Matriz</button></div>'+
+      '<div class="card"><h3><i class="ti ti-download" aria-hidden="true"></i> Recibir</h3><p class="hint">Importa el paquete de la Matriz (catálogo, precios, usuarios, configuración y existencias de la red) o el archivo de un traspaso que llegó con la mercancía.</p><p>Último de la Matriz: <b>'+(r?fh(r.generado)+' (importado '+fh(r.ts)+')':'nunca')+'</b></p><button class="pri" data-si'+dz+'>Importar paquete</button></div></div>';
   }else{
     const sucs=S.suc.filter(s=>s.id!==INST.suc);
-    h='<div class="cols"><div class="card"><h3><i class="ti ti-download" aria-hidden="true"></i> Recibir de sucursales</h3><p class="hint">Importa el paquete que te envía cada sucursal. Puedes importar los de varias, en cualquier orden.</p><button class="pri" data-si>Importar paquete</button></div>'+
-      '<div class="card"><h3><i class="ti ti-upload" aria-hidden="true"></i> Enviar a una sucursal</h3><p class="hint">Lleva el catálogo, sus precios, los usuarios, la configuración, las existencias de toda la red y sus traspasos.</p><div class="row"><select id="sxD" style="flex:1">'+sucs.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.nombre)+'</option>').join('')+'</select><button class="pri" data-sx="matriz"'+(sucs.length?'':' disabled')+'>Generar paquete</button></div>'+(sucs.length?'':'<p class="hint">Da de alta las sucursales en Configuración.</p>')+'</div></div>'+
+    h='<div class="cols"><div class="card"><h3><i class="ti ti-download" aria-hidden="true"></i> Recibir de sucursales</h3><p class="hint">Importa el paquete que te envía cada sucursal. Puedes importar los de varias, en cualquier orden.</p><button class="pri" data-si'+dz+'>Importar paquete</button></div>'+
+      '<div class="card"><h3><i class="ti ti-upload" aria-hidden="true"></i> Enviar a una sucursal</h3><p class="hint">Lleva el catálogo, sus precios, los usuarios, la configuración, las existencias de toda la red y sus traspasos.</p><div class="row"><select id="sxD" style="flex:1">'+sucs.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.nombre)+'</option>').join('')+'</select><button class="pri" data-sx="matriz"'+(sucs.length&&!dz?'':' disabled')+'>Generar paquete</button></div>'+(sucs.length?'':'<p class="hint">Da de alta las sucursales en Configuración.</p>')+'</div></div>'+
       '<div class="card" style="margin-top:18px"><h3 style="margin-bottom:8px">Estado de la red</h3><table class="stack"><thead><tr><th>Sucursal</th><th>Último paquete recibido</th><th>Generado</th><th>Último enviado</th><th class="num">Ventas registradas</th></tr></thead><tbody>'+
       sucs.map(s=>{const r=last('recepcion',x=>x.origen===s.id),e=last('envio',x=>x.destino===s.id),old=r&&Date.now()-r.generado>2*864e5;
         return '<tr><td><b>'+esc(s.nombre)+'</b> <span class="hint">'+esc(s.id)+'</span></td><td>'+(r?fh(r.ts):'<span class="badge b">Nunca</span>')+'</td><td>'+(r?'<span class="badge '+(old?'w':'o')+'">'+fh(r.generado)+'</span>':'')+'</td><td>'+(e?fh(e.ts):'—')+'</td><td class="num">'+S.ven.filter(v=>v.suc===s.id).length+'</td></tr>'}).join('')+'</tbody></table><p class="hint">Un paquete con más de 2 días se marca en amarillo: pide a la sucursal que envíe uno nuevo.</p></div>';
@@ -61,6 +63,7 @@ async function renderLocal(){
     '<label class="w">Llave de la API de Anthropic para el asistente IA'+(LOCAL.aiConfigured?' (configurada)':'')+'<input id="lcK" type="password" autocomplete="off" placeholder="'+(LOCAL.aiConfigured?'Deja vacío para conservarla':'sk-ant-…')+'"></label><label>Modelo<input id="lcM" value="'+esc(LOCAL.aiModel||'claude-sonnet-5-5')+'"></label><label class="chk"><input type="checkbox" id="lcKdel"> Quitar la llave</label>'+
     '<div class="row w"><button class="pri" id="lcSave">Guardar</button><button id="lcTest">Imprimir prueba</button></div></div>'+
     '<h3 style="margin-top:18px">Respaldos</h3><p class="hint">Se guarda un respaldo automático cada día (los últimos 30) en la carpeta de datos: '+esc(info.datos)+'</p><div class="row"><button id="lcB"><i class="ti ti-database-export" aria-hidden="true"></i> Respaldar ahora</button><button id="lcR" class="danger"><i class="ti ti-database-import" aria-hidden="true"></i> Restaurar respaldo</button><button class="ghost" id="lcO">Abrir carpeta de datos</button></div>';
+  if(!canE('configuracion'))box.querySelectorAll('#lcSave,#lcB,#lcR').forEach(b=>b.hidden=true);
   $('#lcSave').onclick=async()=>{await window.enkil.localSet({impresora:$('#lcP').value,ancho:+$('#lcA').value,autoPrint:$('#lcAuto').checked,aiModel:$('#lcM').value.trim()||'claude-sonnet-5-5'});
     if($('#lcKdel').checked)await window.enkil.aiSetKey('');else if($('#lcK').value.trim())await window.enkil.aiSetKey($('#lcK').value.trim());
     LOCAL=await window.enkil.localGet();sample=null;box.dataset.on='';toast('Ajustes de esta computadora guardados');renderLocal()};

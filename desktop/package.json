@@ -1,7 +1,7 @@
 {
   "name": "enkil-pos",
   "productName": "Enkil POS",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Punto de venta multi-sucursal para la red Flacos / Dimor",
   "main": "main.js",
   "author": "Enkil Solutions",

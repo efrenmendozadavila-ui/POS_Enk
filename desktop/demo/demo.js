@@ -42,7 +42,7 @@ async function apply(s,p){
 }
 /* datos iniciales: la Matriz arma la red y "manda" sus paquetes a Toluca y Metepec */
 async function seed(){
-  if(LS.get('v',0)===2&&load('CEDIS'))return;
+  if(LS.get('v',0)===3&&load('CEDIS'))return;
   for(const s of Object.keys(INSTS))mem[s]={};
   const M='CEDIS',now=Date.now();
   [['CEDIS','Matriz Dimor CEDIS',true],['TOL','Flacos Toluca',false],['MET','Flacos Metepec',false]].forEach(([id,n,c])=>put(M,'sucursales',id,{nombre:n,dir:'',cedis:c}));
@@ -57,7 +57,7 @@ async function seed(){
   for(const s of ['TOL','MET']){const t=await build('TOL'===s?'TOL':'MET',{tipo:'sucursal'});await apply(M,t)}
   for(const s of ['TOL','MET']){const p=await build(M,{tipo:'matriz',destino:s});await apply(s,p)}
   for(const s of Object.keys(INSTS))save(s);
-  LS.set('v',2);LS.set('pkgs',[]);
+  LS.set('v',3);LS.set('pkgs',[]);
 }
 const ready=seed();
 let S0=LS.get('inst','TOL');if(!INSTS[S0])S0='TOL';

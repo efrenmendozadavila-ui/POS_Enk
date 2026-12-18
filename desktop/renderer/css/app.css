@@ -229,3 +229,9 @@ body.suc-mode .mtz{display:none!important}
 body:not(.suc-mode) .nomtz{display:none!important}
 #turnoBtn{min-height:40px;font-size:14px;padding:0 12px}
 #pv-fac .kpis span{display:block}
+.mtx select.nv{width:auto;min-height:36px;padding:4px 8px;font-size:14px;border-radius:8px;font-weight:600}
+.mtx select.nv-no{background:var(--bg);color:var(--mute)}
+.mtx select.nv-ver{background:var(--wsoft);color:var(--warn);border-color:transparent}
+.mtx select.nv-editar{background:var(--osoft);color:var(--ok);border-color:transparent}
+.mtx select:disabled{opacity:.8}
+.mtx .mhint{display:block;color:var(--mute);font-size:12px;font-weight:400;max-width:42ch;line-height:1.35}

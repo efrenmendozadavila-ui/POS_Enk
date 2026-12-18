@@ -47,6 +47,8 @@ const pin = async (p, digits) => { for (const k of digits) await p.click(`[data-
   // usuario cajero para TOL
   await m.evaluate(() => { location.hash = 'usuarios'; }); await m.waitForTimeout(150);
   await m.click('#nuevoUsr'); await m.fill('#uN', 'Ana López'); await m.selectOption('#uP', 'cajero'); await m.fill('#uPin', '2222'); await m.click('#uTodas'); await m.check('[data-us="TOL"]'); await m.click('#dF .pri'); await m.waitForTimeout(250);
+  ok(await m.$eval('[data-pm="cajero|mods|clientes"]', e => e.value) === 'ver' && await m.$eval('[data-pm="cajero|mods|vender"]', e => e.value) === 'editar', 'Matriz: cajero con Clientes en solo consulta y Vender en edición');
+  await shot(m, '02b-perfiles');
   // paquetes a sucursales
   await m.evaluate(() => { location.hash = 'sincronizar'; }); await m.waitForTimeout(200);
   await m.selectOption('#sxD', 'TOL'); await m.click('[data-sx="matriz"]'); await m.waitForTimeout(300);
@@ -85,8 +87,16 @@ const pin = async (p, digits) => { for (const k of digits) await p.click(`[data-
   // cotización y apartado (requiere cliente)
   await t.click('[data-add="CAD-428"]'); await t.click('#cotizar'); await t.click('#dF .pri'); await t.waitForTimeout(250); await t.click('#dF .pri');
   ok(await t.evaluate(() => S.cot.length === 1), 'Cotización guardada');
-  await t.click('#cambiarCli'); await t.click('#dF button:has-text("Nuevo cliente")'); await t.fill('#kN', 'Taller Moto Express'); await t.selectOption('#kT', 'taller'); await t.fill('#kR', 'TME010101AB1'); await t.fill('#kCp', '50000'); await t.fill('#kRg', '612'); await t.click('#dF .pri'); await t.waitForTimeout(300);
-  if (await t.isVisible('#dlg[open]')) await t.click('#dX');
+  // niveles: el cajero consulta clientes pero no los crea ni edita
+  await t.click('#cambiarCli'); await t.waitForTimeout(150);
+  ok(!(await t.isVisible('#dF button:has-text("Nuevo cliente")')), 'Cajero no puede crear clientes desde la venta');
+  await t.click('#dX');
+  await t.evaluate(() => { location.hash = 'clientes'; }); await t.waitForTimeout(200);
+  ok(await t.isHidden('#nuevoCli') && await t.evaluate(() => canM('clientes') && !canE('clientes')), 'Cajero: Clientes en solo consulta (sin botón Nuevo)');
+  await t.evaluate(() => setDoc('clientes/C-TOL-T1', { nombre: 'Taller Moto Express', tipo: 'taller', rfc: 'TME010101AB1', cp: '50000', regimen: '612', usoCfdi: 'G03', limite: 5000, saldo: 0, suc: 'TOL', ts: Date.now() }));
+  await t.waitForTimeout(200); await t.click('[data-cs="C-TOL-T1"]'); await t.waitForTimeout(150);
+  ok(await t.isVisible('[data-vcli]') && !(await t.isVisible('[data-ecli]')), 'Cajero ve el detalle y puede venderle, pero no editarlo');
+  await t.evaluate(() => { location.hash = 'vender'; }); await t.waitForTimeout(150);
   await t.evaluate(() => { tkCli = S.cli.find(c => c.nombre.startsWith('Taller')); renderTk(true); });
   await t.click('#apartar'); await t.waitForTimeout(100); await t.click('#dF .pri'); await t.waitForTimeout(400); await t.click('#dF .pri');
   ok(await t.evaluate(() => S.apa.length === 1 && qty('TOL', 'CAD-428') === 3), 'Apartado guardado y pieza apartada sale del disponible');

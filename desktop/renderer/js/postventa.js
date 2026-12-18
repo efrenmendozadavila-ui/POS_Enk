@@ -20,10 +20,11 @@ async function renderPVVentas(){
   $('#pvTab').innerHTML='<thead><tr><th>Folio</th><th>Hora</th><th>Cliente</th><th>Pago</th><th class="num">Total</th><th></th></tr></thead><tbody>'+(l.map(v=>{
     const dv=Object.values(v.devuelto||{}).reduce((s,n)=>s+n,0);
     return '<tr><td><b>'+esc(v.folio)+'</b>'+(v.estado==='cancelada'?' <span class="badge b">Cancelada</span>':'')+(dv?' <span class="badge w">'+dv+' devuelta'+(dv>1?'s':'')+'</span>':'')+(v.factura?' <span class="badge">Factura</span>':'')+'</td><td>'+new Date(v.ts).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})+'<div class="hint">'+esc(v.por)+'</div></td><td>'+esc(v.cliente?.nombre||'Público general')+'</td><td>'+esc(v.pago)+'</td><td class="num">'+money(v.total)+'</td><td class="row" style="flex-wrap:nowrap"><button class="ghost" data-vt="'+esc(v.id)+'">Ver</button>'+
-      (v.estado!=='cancelada'&&canA('devoluciones')&&canOperate()?'<button data-dv="'+esc(v.id)+'">Devolver</button>':'')+(v.estado!=='cancelada'&&canA('cancelarVenta')&&canOperate()?'<button class="danger" data-vc="'+esc(v.id)+'">Cancelar</button>':'')+'</td></tr>'}).join('')||'<tr><td colspan="6" class="hint">Sin ventas ese día.</td></tr>')+'</tbody>';
+      (v.estado!=='cancelada'&&canE('ventas')&&canA('devoluciones')&&canOperate()?'<button data-dv="'+esc(v.id)+'">Devolver</button>':'')+(v.estado!=='cancelada'&&canE('ventas')&&canA('cancelarVenta')&&canOperate()?'<button class="danger" data-vc="'+esc(v.id)+'">Cancelar</button>':'')+'</td></tr>'}).join('')||'<tr><td colspan="6" class="hint">Sin ventas ese día.</td></tr>')+'</tbody>';
 }
 /* devoluciones y garantías */
 async function devolver(id){
+  if(!needE('ventas'))return;
   if(!needOp()||!canA('devoluciones'))return;
   const v=(pvRows||[]).find(x=>x.id===id)||S.ven.find(x=>x.id===id)||await getDoc('ventas/'+id);if(!v)return;
   const dv=v.devuelto||{};
@@ -71,6 +72,7 @@ function renderDev(){
     (d.tipo==='garantia'&&d.estado!=='resuelta'&&d.estado!=='cerrada'&&canA('devoluciones')&&canOperate()?'<button data-dvg="'+esc(d.id)+'">Seguimiento</button>':'')+'</td></tr>'}).join('')||'<tr><td colspan="6" class="hint">Sin devoluciones ni garantías.</td></tr>')+'</tbody>';
 }
 function garantiaSeg(id){
+  if(!needE('ventas'))return;
   const d=S.dev.find(x=>x.id===id);if(!d)return;
   dlg('Garantía '+d.folio,'<p>'+d.items.map(i=>i.qty+' × '+esc(i.nombre)).join(', ')+'</p><p class="hint">'+(d.hist||[]).map(h=>esc(h.e)+' · '+fh(h.ts)+' · '+esc(h.por)).join('<br>')+'</p><div class="two"><label>Nuevo estado<select id="gsE">'+(d.estado==='recibida'?'<option value="con proveedor">Enviada al proveedor</option>':'')+'<option value="resuelta:Reposición">Resuelta: pieza repuesta</option><option value="resuelta:Reembolso">Resuelta: reembolso</option><option value="resuelta:Rechazada">Resuelta: garantía rechazada</option></select></label><label id="gsFL" hidden>Reembolso en'+formaSel('gsF')+'</label></div><label>Nota<input id="gsN" placeholder="Guía, folio del proveedor, dictamen…"></label>',
   [['Cancelar','ghost'],['Guardar','pri',async()=>{
@@ -82,6 +84,7 @@ function garantiaSeg(id){
 }
 /* apartados */
 function apartar(){
+  if(!needE('vender'))return;
   if(!needOp()||!canA('apartados')||!ticket.length)return;
   if(!tkCli){toast('Asigna un cliente para apartar');pickCliente(c=>{tkCli=c;renderTk(true);renderRes();apartar()});return}
   if(cfg.requerirTurno&&!turnoAct()){toast('Abre el turno primero');return}
@@ -104,11 +107,12 @@ function apaTexto(a){
 function renderApa(){
   const now=Date.now(),solo=$('#apaVig').checked;
   const l=S.apa.filter(a=>a.suc===cur&&(!solo||a.estado==='vigente')).sort((a,b)=>b.ts-a.ts).slice(0,300);
-  $('#apaTab').innerHTML='<thead><tr><th>Folio</th><th>Cliente</th><th class="num">Total</th><th class="num">Saldo</th><th>Vence</th><th></th></tr></thead><tbody>'+(l.map(a=>{const venc=a.estado==='vigente'&&a.vence<now,sal=r2(a.total-a.pagado),op=canA('apartados')&&canOperate()&&a.estado==='vigente';
+  $('#apaTab').innerHTML='<thead><tr><th>Folio</th><th>Cliente</th><th class="num">Total</th><th class="num">Saldo</th><th>Vence</th><th></th></tr></thead><tbody>'+(l.map(a=>{const venc=a.estado==='vigente'&&a.vence<now,sal=r2(a.total-a.pagado),op=canE('ventas')&&canA('apartados')&&canOperate()&&a.estado==='vigente';
     return '<tr><td><b>'+esc(a.folio)+'</b><div class="hint">'+a.items.reduce((s,i)=>s+i.qty,0)+' piezas</div></td><td>'+esc(a.cliente.nombre)+'</td><td class="num">'+money(a.total)+'</td><td class="num">'+money(sal)+'</td><td>'+(a.estado==='vigente'?'<span class="badge '+(venc?'b':'g')+'">'+(venc?'Vencido ':'')+new Date(a.vence).toLocaleDateString('es-MX')+'</span>':'<span class="badge '+(a.estado==='liquidado'?'o':'g')+'">'+esc(a.estado)+'</span>')+'</td><td class="row" style="flex-wrap:nowrap"><button class="ghost" data-apv="'+esc(a.id)+'">Ver</button>'+
     (op?'<button data-apb="'+esc(a.id)+'">'+(sal>0?'Abonar':'Entregar')+'</button><button class="danger" data-apc="'+esc(a.id)+'">Cancelar</button>':'')+'</td></tr>'}).join('')||'<tr><td colspan="6" class="hint">Sin apartados.</td></tr>')+'</tbody>';
 }
 function abonoApa(id){
+  if(!needE('ventas'))return;
   const a=S.apa.find(x=>x.id===id);if(!a||!needOp())return;const sal=r2(a.total-a.pagado);
   if(cfg.requerirTurno&&!turnoAct()){toast('Abre el turno primero');return}
   dlg((sal>0?'Abono a ':'Entregar ')+a.folio,'<p>'+esc(a.cliente.nombre)+' · saldo <b>'+money(sal)+'</b></p>'+(sal>0?'<div class="two"><label>Monto<input id="abM" type="number" min="0" max="'+sal+'" step="0.01" value="'+sal.toFixed(2)+'"></label><label>Forma de pago'+formaSel('abF')+'</label></div>':'')+'<p class="hint">Al quedar en $0 se entrega la mercancía y se registra la venta.</p>',
@@ -124,6 +128,7 @@ function abonoApa(id){
   }]]);
 }
 function cancelarApa(id){
+  if(!needE('ventas'))return;
   const a=S.apa.find(x=>x.id===id);if(!a||!needOp())return;
   dlg('Cancelar apartado '+a.folio,'<p>Las piezas regresan al inventario. Pagado: <b>'+money(a.pagado)+'</b></p><div class="two"><label>Reembolso<input id="acM" type="number" min="0" max="'+a.pagado+'" step="0.01" value="'+a.pagado.toFixed(2)+'"></label><label>Forma'+formaSel('acF')+'</label></div><label>Motivo<input id="acMo"></label>',
   [['Volver','ghost'],['Cancelar apartado','danger',async()=>{
@@ -135,6 +140,7 @@ function cancelarApa(id){
 }
 /* cotizaciones */
 function cotizar(){
+  if(!needE('vender'))return;
   if(!ticket.length)return;
   const d=cliDesc(tkCli),T=totals(ticket,d);
   dlg('Cotización','<div class="two"><label>Vigencia (días)<input id="ctV" type="number" min="1" value="'+(+cfg.cotizaDias||7)+'"></label><label>Para<input id="ctP" value="'+esc(tkCli?.nombre||'')+'" placeholder="Nombre del cliente"></label></div><label>Notas<input id="ctN" placeholder="Ej. sujeto a existencia, incluye instalación"></label><p>Total <b>'+money(T.total)+'</b></p>',
@@ -153,7 +159,7 @@ function renderCot(){
   const now=Date.now(),l=S.cot.filter(c=>c.suc===cur).sort((a,b)=>b.ts-a.ts).slice(0,300);
   $('#cotTab').innerHTML='<thead><tr><th>Folio</th><th>Para</th><th class="num">Total</th><th>Vigencia</th><th></th></tr></thead><tbody>'+(l.map(c=>{const venc=c.vence<now;
     return '<tr><td><b>'+esc(c.folio)+'</b><div class="hint">'+fh(c.ts)+' · '+esc(c.por)+'</div></td><td>'+esc(c.para||c.cliente?.nombre||'—')+'</td><td class="num">'+money(c.total)+'</td><td>'+(c.estado==='usada'?'<span class="badge o">Usada</span>':'<span class="badge '+(venc?'b':'g')+'">'+(venc?'Vencida ':'Hasta ')+new Date(c.vence).toLocaleDateString('es-MX')+'</span>')+'</td><td class="row" style="flex-wrap:nowrap"><button class="ghost" data-cov="'+esc(c.id)+'">Ver</button>'+
-    (canM('vender')&&canOperate()?'<button data-col="'+esc(c.id)+'">Pasar a venta</button>':'')+'<button class="ghost" data-cod="'+esc(c.id)+'" aria-label="Borrar cotización"><i class="ti ti-trash"></i></button></td></tr>'}).join('')||'<tr><td colspan="5" class="hint">Sin cotizaciones.</td></tr>')+'</tbody>';
+    (canE('vender')&&canOperate()?'<button data-col="'+esc(c.id)+'">Pasar a venta</button>':'')+(canE('ventas')?'<button class="ghost" data-cod="'+esc(c.id)+'" aria-label="Borrar cotización"><i class="ti ti-trash"></i></button>':'')+'</td></tr>'}).join('')||'<tr><td colspan="5" class="hint">Sin cotizaciones.</td></tr>')+'</tbody>';
 }
 async function cotAVenta(id){
   const c=S.cot.find(x=>x.id===id);if(!c)return;

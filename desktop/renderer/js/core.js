@@ -41,6 +41,8 @@ const TIPOS={publico:'Público',taller:'Taller',mayoreo:'Mayoreo'};
 const isMatriz=()=>!DESK||INST?.modo==='matriz';
 const isSuc=()=>DESK&&INST?.modo==='sucursal';
 const canOperate=()=>!DESK||!INST||cur===INST.suc;
+const needE=m=>canE(m)||sinPermiso(m);
+const sinPermiso=m=>{toast('Tu perfil solo puede consultar '+(MODS.find(x=>x.id===m)?.n||m));return false};
 const needOp=()=>{if(canOperate())return true;toast('Estás viendo '+sucName(cur)+'. Solo puedes operar '+sucName(INST.suc)+'.');return false};
 const precioDe=(s,k)=>{const p=pmap.get(k);if(!p)return 0;const x=prmap.get(s+'__'+k);return x&&x.precio!==''&&x.precio!=null?+x.precio:+p.precio||0};
 const turnoAct=()=>S.tur.find(t=>t.suc===cur&&t.estado==='abierto')||null;

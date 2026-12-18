@@ -77,7 +77,7 @@ $('#okCopy').onclick=async()=>{const v=PAY?.venta;if(!v)return;try{await navigat
 $('#pay').addEventListener('close',()=>{PAY=null});
 $('#lockBtn').onclick=showLock;$('#lockTop').onclick=showLock;
 $('#nuevoUsr').onclick=()=>editUsr(null);$('#nuevoPerf').onclick=nuevoPerf;$('#savePerf').onclick=savePerf;
-$('#perfs').addEventListener('change',e=>{const k=e.target.dataset.pm;if(!k)return;const[pid,grp,key]=k.split('|');perfDraft=perfDraft||JSON.parse(JSON.stringify(PERF));perfDraft[pid][grp][key]=e.target.checked;$('#savePerf').disabled=false});
+$('#perfs').addEventListener('change',e=>{const k=e.target.dataset.pm;if(!k)return;const[pid,grp,key]=k.split('|');perfDraft=perfDraft||JSON.parse(JSON.stringify(PERF));perfDraft[pid][grp][key]=e.target.tagName==='SELECT'?e.target.value:e.target.checked;if(e.target.tagName==='SELECT')e.target.className='nv nv-'+e.target.value;$('#savePerf').disabled=false});
 $('#saveLock').onclick=async()=>{const m=Math.max(0,Math.min(240,Math.round(+$('#lockMin').value||0)));const g=S.cfgd.find(d=>d.id==='general');const o=g?clean(g):{...cfg};delete o.id;o.bloqueoMin=m;try{await setDoc('config/general',o);toast('Bloqueo guardado')}catch{toast('No se pudo guardar')}};
 addEventListener('keydown',e=>{
   if(!$('#lock').hidden){if(lkSel){if(/^\d$/.test(e.key))pinKey(e.key);else if(e.key==='Backspace')pinKey('⌫');else if(e.key==='Escape'){lkSel=null;pinBuf='';drawLock()}}return}

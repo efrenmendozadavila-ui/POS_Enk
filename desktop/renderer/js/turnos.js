@@ -23,6 +23,7 @@ function turnoTexto(t,R){
   return L.join('\n');
 }
 function abrirTurno(){
+  if(!needE('vender'))return;
   if(!needOp())return;
   if(turnoAct()){verTurno();return}
   dlg('Abrir turno · '+sucName(cur),'<p class="hint">Cuenta el efectivo con el que empiezas. Las ventas, abonos y devoluciones de este turno se suman a su corte.</p><label>Fondo inicial<input id="tfF" type="number" min="0" step="0.01" value="'+(+cfg.fondo||0)+'"></label>',

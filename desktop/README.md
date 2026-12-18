@@ -37,6 +37,25 @@ Sucursal A ──archivo de traspaso (viaja con la mercancía)──▶ Sucursal
 - **Traspasos**: solicitar, enviar (genera el archivo que viaja con la mercancía) y recibir con diferencias.
 - **Inventario, Clientes, Cierres, Asistente IA, Catálogo, Usuarios, Configuración**: igual que la versión web. El catálogo, los precios, los usuarios y la configuración del negocio se administran **solo en la Matriz**.
 
+## Perfiles y niveles de acceso
+Para cada módulo, cada perfil tiene un nivel: **Sin acceso** (no aparece en el menú), **Solo consulta** (puede ver, pero los botones que cambian datos no aparecen) o **Edición**. Las acciones finas (crédito, cancelar, devoluciones, apartados, retiros de caja, exportar para facturar, enviar traspasos, entradas, ajustes, ver costos, borrar productos, cierres de toda la red) se marcan aparte.
+
+| Módulo | Administrador | Encargado | Cajero | Almacén |
+|---|---|---|---|---|
+| Vender | Edición | Edición | Edición | — |
+| Ventas | Edición | Edición | Consulta | — |
+| Buscar en sucursales | Acceso | Acceso | Acceso | Acceso |
+| Traspasos | Edición | Edición | Edición (pide y recibe) | Edición |
+| Inventario | Edición | Edición | — | Edición |
+| Clientes | Edición | Edición | **Consulta (los ve y les vende)** | — |
+| Cierres | Edición | Edición | — | — |
+| Asistente IA | Acceso | Acceso | Acceso | — |
+| Catálogo | Edición | Edición | — | Consulta |
+| Sincronizar | Edición | Edición | — | Edición |
+| Usuarios, Configuración | Edición | — | — | — |
+
+Los perfiles se editan en la **Matriz** y llegan a las sucursales en el paquete. Si hay perfiles guardados en el formato anterior (sí/no), se convierten solos: "sí" pasa a Edición. Clientes pasa a Consulta si el perfil no podía editar clientes.
+
 ## Datos y respaldos
 - Carpeta de datos: `%APPDATA%\Enkil POS\` → `enkil-pos.db` y `respaldos\`. Se abre desde *Archivo → Abrir carpeta de datos*.
 - Respaldo automático diario (se guardan los últimos 30), más **Respaldar ahora** y **Restaurar** en Configuración. Antes de restaurar se guarda una copia de los datos actuales.
