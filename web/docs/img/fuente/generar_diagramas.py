@@ -1,5 +1,7 @@
 import re, html, sys
-IC = '/home/claude/arq/node_modules/@tabler/icons/icons/outline/'
+import os
+# Requiere: npm i @tabler/icons@3.24.0  (o define TABLER_ICONS con la ruta a icons/outline/)
+IC = os.environ.get('TABLER_ICONS', 'node_modules/@tabler/icons/icons/outline/')
 FONT = "'Red Hat Text','Helvetica Neue',Arial,sans-serif"
 HFONT = "'Red Hat Display','Helvetica Neue',Arial,sans-serif"
 GR, TEAL, TINK, GRAY, MUTE = '#111827', '#0E9AA7', '#08747e', '#E5E7EB', '#5b6472'
@@ -133,7 +135,7 @@ b.append(card(1376, 646, 208, 'GitHub', 'Repo · PR · versiones', 'git-branch')
 b.append(card(1376, 726, 208, 'CI/CD', 'Actions · pruebas', 'refresh'))
 b.append(card(1376, 806, 208, 'Observabilidad', 'Logs · métricas', 'chart-line'))
 b.append(card(1376, 886, 208, 'Secretos', 'Fuera del código', 'key', h=64))
-open('/home/claude/arq/produccion.svg', 'w').write(svg(W, H, ''.join(b), 'Arquitectura técnica objetivo de Enkil POS',
+open('produccion.svg', 'w').write(svg(W, H, ''.join(b), 'Arquitectura técnica objetivo de Enkil POS',
      'Sucursales con caja PWA offline y periféricos vía agente local; borde con hosting, gateway, autenticación y realtime; backend de servicios; Postgres con RLS, libro de inventario, réplica y respaldos; servicios externos Claude, PAC, proveedores y banco; operación con GitHub, CI/CD, observabilidad y secretos.'))
 
 # ---------------- Actual ----------------
@@ -164,6 +166,6 @@ c.append(arrow(540, 396, 718, 396, 'onSnapshot · get · set', both=True))
 c.append(arrow(540, 492, 718, 492, 'sample + tools', both=True, lx=650))
 c.append(f'<line x1="1162" y1="204" x2="1258" y2="204" stroke="#6B7280" stroke-width="1.6" stroke-dasharray="5 4"/>')
 c.append(f'<text x="1210" y="192" text-anchor="middle" font-family="{FONT}" font-size="11.5" fill="{MUTE}">mismo código</text>')
-open('/home/claude/arq/actual.svg', 'w').write(svg(W2, H2, ''.join(c), 'Arquitectura técnica actual de Enkil POS',
+open('actual.svg', 'w').write(svg(W2, H2, ''.join(c), 'Arquitectura técnica actual de Enkil POS',
      'Navegador con UI, estado, capa de datos y asistente conectado a la plataforma claude.ai (sesión, base de documentos, Claude); código y docs en GitHub.'))
 print('ok')
