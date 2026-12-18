@@ -17,7 +17,8 @@ Punto de venta para refaccionaría de motocicletas con varias sucursales. Es una
 
 | Módulo | Qué hace |
 |---|---|
-| Vender | Búsqueda por SKU, descripción, marca o modelo (sin importar acentos). Muestra existencia aquí y en otras sucursales. Ticket con cliente, descuento por tipo, IVA, pago en efectivo/tarjeta/transferencia/crédito, cambio y cancelación con motivo. |
+| Acceso | Usuarios con PIN y perfiles (Administrador, Encargado, Cajero, Almacén o personalizados) que muestran u ocultan módulos y acciones. |
+| Vender | Cuadrícula táctil con categorías y pantalla de cobro con teclado. Búsqueda por SKU, descripción, marca o modelo (sin importar acentos). Muestra existencia aquí y en otras sucursales. Ticket con cliente, descuento por tipo, IVA, pago en efectivo/tarjeta/transferencia/crédito, cambio y cancelación con motivo. |
 | Buscar entre sucursales | Matriz producto × sucursal con piezas en tránsito y botón para pedir. |
 | Traspasos | Solicitado → en tránsito (descuenta origen) → recibido (suma destino, admite diferencias). Rechazo y cancelación con devolución. |
 | Inventario | Existencias y mínimos, sugerencias de traspaso, entradas de proveedor (actualiza costo), movimientos y kárdex, valuación por sucursal y categoría. |
@@ -25,6 +26,7 @@ Punto de venta para refaccionaría de motocicletas con varias sucursales. Es una
 | Cierres | Día, semana (lun–dom), quincena (1–15 / 16–fin) y mes, por sucursal o todas. Utilidad bruta sin IVA, formas de pago, por cajero/sucursal/día, top productos, crédito y abonos, compras, cancelaciones, traspasos. Arqueo de caja en el cierre de día. |
 | Asistente IA | Responde con datos del sistema: productos y compatibilidades, faltantes, ventas por periodo, traspasos pendientes, clientes y valuación. Solo lectura. |
 | Catálogo | Alta y edición de productos, importación CSV de productos y existencias. |
+| Usuarios | Alta de usuarios, sucursales asignadas, matriz de permisos y bloqueo automático. |
 | Configuración | Negocio y ticket, IVA, descuentos, formas de pago, reglas de venta, fondo de caja, sucursales, proveedores, indicaciones para la IA. |
 
 ## Cómo corre hoy

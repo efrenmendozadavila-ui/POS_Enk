@@ -1,5 +1,14 @@
 # Historial de cambios
 
+## 0.3.0 · 2026-12-17
+### Agregado
+- **Usuarios y perfiles**: entrada con PIN, pantalla "¿Quién atiende?", bloqueo manual y automático, sucursales por usuario, matriz de permisos por módulo y por acción, perfiles predeterminados (Administrador, Encargado, Cajero, Almacén) y perfiles personalizados.
+- Las ventas registran el usuario (`uid`).
+### Cambiado
+- **Nueva experiencia tipo POS comercial**: barra lateral con íconos (compacta en tablet, inferior en teléfono), cuadrícula táctil de productos con categorías, carrito fijo, pantalla de cobro con teclado numérico, montos rápidos y pantalla de venta completada; atajos F2/F4.
+- Se ocultan costos, utilidad y valuación a perfiles sin permiso, también en el asistente IA.
+- "Ventas de hoy" pasa a un botón en el carrito.
+
 ## 0.2.0 · 2026-12-17
 ### Agregado
 - **Configuración**:

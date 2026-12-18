@@ -1,6 +1,45 @@
 # Módulos y reglas de negocio
 
+## Acceso, usuarios y perfiles
+- **Primer uso**: si no hay usuarios, la caja pide crear al administrador con nombre y PIN de 4 a 6 dígitos.
+- **Entrada**: pantalla "¿Quién atiende?" con los usuarios activos; cada uno entra con su PIN en un teclado numérico. El PIN se valida al completar sus dígitos.
+- **Bloqueo**: botón de candado y bloqueo automático tras N minutos sin uso (0 = nunca). Al bloquear, la venta en curso se conserva.
+- **Sesión**: cada venta guarda `por` (nombre) y `uid` (id del usuario).
+- **Sucursales por usuario**: un usuario puede operar todas las sucursales o solo las que se le asignen; el selector de sucursal muestra solo esas.
+
+### Perfiles predeterminados
+| Módulo / acción | Administrador | Encargado | Cajero | Almacén |
+|---|:-:|:-:|:-:|:-:|
+| Vender | ✓ | ✓ | ✓ |  |
+| Buscar en sucursales | ✓ | ✓ | ✓ | ✓ |
+| Traspasos | ✓ | ✓ | ✓ | ✓ |
+| Inventario | ✓ | ✓ |  | ✓ |
+| Clientes | ✓ | ✓ | ✓ |  |
+| Cierres | ✓ | ✓ |  |  |
+| Asistente IA | ✓ | ✓ | ✓ |  |
+| Catálogo | ✓ | ✓ |  | ✓ |
+| Usuarios | ✓ |  |  |  |
+| Configuración | ✓ |  |  |  |
+| Vender a crédito | ✓ | ✓ | ✓ |  |
+| Cancelar ventas | ✓ | ✓ |  |  |
+| Crear y editar clientes | ✓ | ✓ | ✓ |  |
+| Enviar y cancelar traspasos | ✓ | ✓ |  | ✓ |
+| Registrar entradas de proveedor | ✓ | ✓ |  | ✓ |
+| Ajustar existencias | ✓ | ✓ |  | ✓ |
+| Ver costos, utilidad y valuación | ✓ | ✓ |  |  |
+| Borrar productos | ✓ |  |  |  |
+| Cierres de todas las sucursales | ✓ |  |  |  |
+
+- Los perfiles se editan en la matriz del módulo **Usuarios**; se pueden crear perfiles nuevos copiando los permisos de otro.
+- **Administrador** siempre tiene todo y no se puede editar. Siempre debe quedar al menos un administrador activo.
+- Lo que el perfil no permite **se oculta**: módulos del menú, botones (Cancelar, Ajustar, Enviar, Borrar, Nuevo cliente, Entrada de mercancía), columnas de costo y margen, la pestaña de valuación, la utilidad en cierres y los costos en las respuestas del asistente. Si alguien entra por enlace a un módulo no permitido, se le manda al primero que sí tiene.
+
+
 ## Vender
+- **Pantalla táctil**: cuadrícula de productos con filtro por categoría, precio con descuento del cliente, existencia aquí y en otras sucursales, y contador de piezas en la venta. Los productos sin existencia muestran **Pedir a…** para generar el traspaso.
+- **Venta actual** a la derecha (en teléfono, barra flotante "Ver venta"), con cantidades −/+ y total grande.
+- **Cobro**: pantalla con forma de pago (efectivo, tarjeta, transferencia, crédito), teclado numérico, montos rápidos (exacto y redondeos), cambio en vivo y referencia opcional para tarjeta o transferencia. Al cobrar muestra el cambio en grande, el folio y botones para ver o copiar el ticket o iniciar una nueva venta.
+- **Atajos**: F2 enfoca la búsqueda, F4 o F9 abre el cobro, Enter confirma, Esc cierra.
 - **Búsqueda** por SKU, descripción, marca, categoría o modelo compatible. Ignora acentos y mayúsculas, y la búsqueda debe coincidir en todas las palabras. Enter con un SKU exacto lo agrega al ticket.
 - Cada resultado muestra la existencia en la sucursal activa, las piezas en tránsito hacia ella y la existencia en las otras sucursales, con un botón **Pedir a…** a la que más tiene.
 - **Cliente en el ticket**: el descuento es el propio del cliente o, si no tiene, el de su tipo (taller o mayoreo, según Configuración).

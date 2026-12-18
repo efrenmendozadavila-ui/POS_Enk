@@ -41,3 +41,8 @@ Formato corto: contexto, decisión y consecuencias.
 - **Contexto:** el saldo calculado desde las ventas sería incorrecto, porque solo se cargan las ventas recientes.
 - **Decisión:** el campo `saldo` del cliente se ajusta con `adjSaldo` en ventas a crédito, abonos y cancelaciones.
 - **Consecuencias:** se lee al instante. Para auditarlo se suman las ventas a crédito y se restan los abonos; en producción conviene calcularlo desde un libro de cuentas por cobrar.
+
+## ADR-009 · Usuarios con PIN y perfiles de permisos en el cliente
+- **Contexto:** distintas personas operan la caja y no todas deben ver costos, configurar o cancelar ventas.
+- **Decisión:** usuarios con PIN (hash SHA-256 con sal) y perfiles con matriz de módulos y acciones. La interfaz oculta lo no permitido y las funciones sensibles validan el permiso antes de actuar.
+- **Consecuencias:** separa responsabilidades y deja rastro de quién hizo cada operación, con una experiencia de caja tipo POS comercial. **No es seguridad fuerte**: la validación ocurre en el navegador y cualquier persona con permiso de edición de la página puede leer los datos. En producción la autorización debe vivir en el servidor (roles + RLS, ver arquitectura objetivo).
