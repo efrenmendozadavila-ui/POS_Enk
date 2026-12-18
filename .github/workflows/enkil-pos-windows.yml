@@ -2,6 +2,7 @@ name: Enkil POS · instalador Windows
 
 on:
   push:
+    branches: ['**']
     paths:
       - 'desktop/**'
       - '.github/workflows/enkil-pos-windows.yml'
